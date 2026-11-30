@@ -1,0 +1,238 @@
+import { platform, type Ctx, type Layer } from './platform.js';
+import type { CompiledScene } from '../engine/compile.js';
+import type { CharacterFrame, Frame } from '../engine/evaluate.js';
+import { clamp, easings, shade } from '../math.js';
+import { multiply, type Mat } from '../rig/skeleton.js';
+import type { BackdropShape } from '../script/schema.js';
+
+export const FONT_STACK = '"Segoe UI", "Arial Rounded MT Bold", Arial, sans-serif';
+
+const setMatrix = (ctx: Ctx, m: Mat) => ctx.setTransform(m[0], m[1], m[2], m[3], m[4], m[5]);
+
+const cameraMatrix = (frame: Frame, width: number, height: number): Mat => {
+  const { x, y, zoom } = frame.camera;
+  return [zoom, 0, 0, zoom, width / 2 - x * zoom, height / 2 - y * zoom];
+};
+
+/**
+ * Stroke first at double width, then fill on top: only the outer half of the line
+ * survives, so compound shapes (clouds, tree crowns) get one clean silhouette.
+ */
+const paint = (ctx: Ctx, shape: { fill: string; stroke?: string; lineWidth: number }) => {
+  if (shape.stroke) {
+    ctx.strokeStyle = shape.stroke;
+    ctx.lineWidth = shape.lineWidth * 2;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+  }
+  ctx.fillStyle = shape.fill;
+  ctx.fill();
+};
+
+const drawBackdropShape = (ctx: Ctx, s: BackdropShape) => {
+  ctx.globalAlpha = s.opacity;
+  ctx.beginPath();
+  switch (s.type) {
+    case 'rect':
+      ctx.roundRect(s.x, s.y, s.w, s.h, s.r);
+      paint(ctx, s);
+      break;
+    case 'circle':
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      paint(ctx, s);
+      break;
+    case 'ellipse':
+      ctx.ellipse(s.x, s.y, s.rx, s.ry, 0, 0, Math.PI * 2);
+      paint(ctx, s);
+      break;
+    case 'polygon':
+      s.points.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
+      ctx.closePath();
+      paint(ctx, s);
+      break;
+    case 'tree': {
+      const k = s.size;
+      ctx.roundRect(s.x - 9 * k, s.y - 70 * k, 18 * k, 70 * k, 4 * k);
+      paint(ctx, { fill: '#7a5230', stroke: s.stroke ?? shade('#7a5230', 0.4), lineWidth: s.stroke ? s.lineWidth : 2.5 });
+      ctx.beginPath();
+      for (const [dx, dy, r] of [[0, -120, 46], [-34, -88, 34], [34, -88, 34], [0, -80, 36]] as const) {
+        ctx.moveTo(s.x + (dx + r) * k, s.y + dy * k);
+        ctx.arc(s.x + dx * k, s.y + dy * k, r * k, 0, Math.PI * 2);
+      }
+      paint(ctx, { fill: s.fill, stroke: s.stroke ?? shade(s.fill, 0.35), lineWidth: s.stroke ? s.lineWidth : 2.5 });
+      break;
+    }
+    case 'cloud': {
+      const k = s.size;
+      for (const [dx, dy, r] of [[-38, 6, 26], [0, -8, 36], [38, 6, 26], [0, 12, 26]] as const) {
+        ctx.moveTo(s.x + (dx + r) * k, s.y + dy * k);
+        ctx.arc(s.x + dx * k, s.y + dy * k, r * k, 0, Math.PI * 2);
+      }
+      paint(ctx, s);
+      break;
+    }
+    case 'text':
+      ctx.font = `bold ${s.size}px ${FONT_STACK}`;
+      ctx.textAlign = s.align;
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = s.fill;
+      if (s.stroke) {
+        ctx.strokeStyle = s.stroke;
+        ctx.lineWidth = s.lineWidth;
+        ctx.strokeText(s.text, s.x, s.y);
+      }
+      ctx.fillText(s.text, s.x, s.y);
+      break;
+  }
+  ctx.globalAlpha = 1;
+};
+
+const drawCharacter = (ctx: Ctx, scene: CompiledScene, cf: CharacterFrame, cam: Mat) => {
+  const { def } = cf.character;
+  for (const { part, matrix } of cf.parts) {
+    setMatrix(ctx, multiply(cam, matrix));
+    scene.style.drawPart(ctx, part, { def, face: cf.face });
+  }
+};
+
+const drawShadow = (ctx: Ctx, cf: CharacterFrame, cam: Mat) => {
+  const { x, y, lift, scale } = cf.shadow;
+  const k = clamp(1 - lift / 220, 0.4, 1);
+  setMatrix(ctx, cam);
+  ctx.globalAlpha = 0.22 * k * cf.opacity;
+  ctx.fillStyle = '#000000';
+  ctx.beginPath();
+  ctx.ellipse(x, y + 2, 34 * scale * k, 7 * scale * k, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalAlpha = 1;
+};
+
+const wrapText = (ctx: Ctx, text: string, maxWidth: number): string[] => {
+  const lines: string[] = [];
+  for (const paragraph of text.split('\n')) {
+    let line = '';
+    for (const word of paragraph.split(/\s+/)) {
+      const next = line ? `${line} ${word}` : word;
+      if (line && ctx.measureText(next).width > maxWidth) {
+        lines.push(line);
+        line = word;
+      } else line = next;
+    }
+    lines.push(line);
+  }
+  return lines;
+};
+
+const drawBubble = (ctx: Ctx, scene: CompiledScene, cf: CharacterFrame, cam: Mat) => {
+  const look = scene.style.bubble;
+  const sceneWidth = scene.script.video.width;
+  const sp = cf.speech;
+  if (!sp) return;
+  const fontSize = 24;
+  ctx.font = `${look.fontWeight} ${fontSize}px ${FONT_STACK}`;
+  const fullLines = wrapText(ctx, sp.text, 300);
+  const lineH = fontSize * 1.3;
+  const padX = 18;
+  const padY = 12;
+  const w = Math.max(...fullLines.map((l) => ctx.measureText(l).width)) + padX * 2;
+  const h = fullLines.length * lineH + padY * 2;
+
+  const anchor = cf.bubbleAnchor;
+  const tailH = 22;
+  let bx = anchor.x - w / 2;
+  bx = clamp(bx, 12, sceneWidth - w - 12);
+  const by = anchor.y - h - tailH;
+
+  // Pop in, fade out.
+  const pop = easings.backOut(clamp(sp.age / 0.22, 0, 1));
+  const alpha = clamp(sp.remaining / 0.2, 0, 1) * cf.opacity;
+  const pivotX = clamp(anchor.x, bx + 20, bx + w - 20);
+  setMatrix(ctx, multiply(cam, [pop, 0, 0, pop, pivotX * (1 - pop), anchor.y * (1 - pop)]));
+  ctx.globalAlpha = alpha;
+
+  ctx.beginPath();
+  ctx.roundRect(bx, by, w, h, look.radius);
+  ctx.moveTo(pivotX - 12, by + h - 1);
+  ctx.lineTo(anchor.x, anchor.y - 4);
+  ctx.lineTo(pivotX + 10, by + h - 1);
+  ctx.fillStyle = '#ffffff';
+  ctx.strokeStyle = look.stroke;
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = look.lineWidth;
+  ctx.stroke();
+  ctx.fill();
+
+  // Typewriter reveal.
+  const total = sp.text.length;
+  let shown = Math.ceil(total * sp.progress);
+  ctx.fillStyle = '#1f1f1f';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  fullLines.forEach((line, i) => {
+    if (shown <= 0) return;
+    const visible = line.slice(0, shown);
+    shown -= line.length + 1;
+    ctx.fillText(visible, bx + padX, by + padY + i * lineH + 2);
+  });
+  ctx.globalAlpha = 1;
+};
+
+let layerCanvas: Layer | undefined;
+
+export const drawFrame = (ctx: Ctx, scene: CompiledScene, frame: Frame) => {
+  const { width, height, background } = scene.script.video;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (typeof background === 'string') ctx.fillStyle = background;
+  else {
+    const g = ctx.createLinearGradient(0, 0, 0, height);
+    g.addColorStop(0, background.top);
+    g.addColorStop(1, background.bottom);
+    ctx.fillStyle = g;
+  }
+  ctx.fillRect(0, 0, width, height);
+
+  const cam = cameraMatrix(frame, width, height);
+  setMatrix(ctx, cam);
+
+  const ground = scene.script.ground;
+  if (ground) {
+    ctx.fillStyle = ground.color;
+    ctx.fillRect(-width * 4, scene.ground, width * 9, height * 4);
+    const ink = scene.style.ink;
+    if (ink) {
+      ctx.fillStyle = ink.color;
+      ctx.fillRect(-width * 4, scene.ground - ink.width / 2, width * 9, ink.width);
+    } else {
+      ctx.fillStyle = shade(ground.color, 0.18);
+      ctx.fillRect(-width * 4, scene.ground, width * 9, 4);
+    }
+  }
+  const ink = scene.style.ink;
+  for (const shape of scene.script.backdrop) {
+    // Inked styles outline backdrop shapes too, unless the script sets a stroke.
+    const inked = ink && !shape.stroke && shape.type !== 'text' ? { ...shape, stroke: ink.color, lineWidth: ink.width } : shape;
+    drawBackdropShape(ctx, inked);
+  }
+
+  const ordered = [...frame.characters].sort((a, b) => a.shadow.y - b.shadow.y);
+  for (const cf of ordered) {
+    if (cf.opacity <= 0) continue;
+    drawShadow(ctx, cf, cam);
+    if (cf.opacity >= 1) {
+      drawCharacter(ctx, scene, cf, cam);
+      continue;
+    }
+    // Draw on a separate layer so overlapping parts fade as one.
+    layerCanvas ??= platform().createLayer(width, height);
+    if (layerCanvas.width !== width || layerCanvas.height !== height) layerCanvas = platform().createLayer(width, height);
+    const lctx = layerCanvas.getContext('2d') as Ctx;
+    lctx.setTransform(1, 0, 0, 1, 0, 0);
+    lctx.clearRect(0, 0, width, height);
+    drawCharacter(lctx, scene, cf, cam);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = cf.opacity;
+    ctx.drawImage(layerCanvas as CanvasImageSource, 0, 0);
+    ctx.globalAlpha = 1;
+  }
+  for (const cf of ordered) if (cf.opacity > 0) drawBubble(ctx, scene, cf, cam);
+};

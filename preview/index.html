@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>toonscript preview</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header class="bar">
+      <span class="brand">toonscript</span>
+      <select id="script-select" aria-label="Script"></select>
+      <span id="meta" class="meta"></span>
+      <span class="spacer"></span>
+      <span id="export-status" class="meta"></span>
+      <button id="export" type="button">Export MP4</button>
+    </header>
+
+    <main class="stage">
+      <div class="viewport">
+        <canvas id="view"></canvas>
+        <pre id="error" class="error" hidden></pre>
+      </div>
+    </main>
+
+    <section class="controls">
+      <div class="transport">
+        <button id="step-back" type="button" title="Previous frame (←)" aria-label="Previous frame">⏮</button>
+        <button id="play" type="button" title="Play / pause (Space)" aria-label="Play">▶</button>
+        <button id="step-fwd" type="button" title="Next frame (→)" aria-label="Next frame">⏭</button>
+        <span id="time" class="time">0.00 / 0.00s</span>
+        <span class="spacer"></span>
+        <label class="opt">Speed
+          <select id="speed">
+            <option value="0.25">0.25×</option>
+            <option value="0.5">0.5×</option>
+            <option value="1" selected>1×</option>
+            <option value="2">2×</option>
+          </select>
+        </label>
+        <label class="opt"><input id="loop" type="checkbox" checked /> Loop</label>
+      </div>
+      <div id="timeline" class="timeline">
+        <div id="ruler" class="ruler"></div>
+        <div id="lanes" class="lanes"></div>
+        <div id="playhead" class="playhead"></div>
+      </div>
+    </section>
+
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

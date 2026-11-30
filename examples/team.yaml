@@ -1,0 +1,98 @@
+# Five friends walk in one after another, line up and introduce themselves.
+video:
+  width: 1280
+  height: 720
+  fps: 24
+  style: peg            # round head, tube body, floating hands; poses held on twos
+  background: { top: "#f8f3e9", bottom: "#efe6d4" }
+
+ground: { y: 600, color: "#dcebc6" }
+
+backdrop:
+  - { type: circle, x: 1130, y: 120, r: 46, fill: "#ffd36b" }
+  - { type: cloud, x: 230, y: 130, size: 1.1 }
+  - { type: cloud, x: 760, y: 95, size: 0.8 }
+  - { type: tree, x: 90, y: 600, size: 1.2, fill: "#8cc47a" }
+  - { type: tree, x: 1200, y: 600, size: 1.0, fill: "#a6d38f" }
+
+characters:
+  # Hoàng: darker skin, a bit round, glasses
+  - id: hoang
+    x: -120
+    scale: 1.6
+    build: round
+    glasses: true
+    hair: buzz
+    outfit: jacket
+    colors: { skin: "#b9784f", hair: "#1f1a17", shirt: "#3d6fb6", pants: "#2b2f3a" }
+  # Tú: fair, a bit round
+  - id: tu
+    x: -120
+    scale: 1.6
+    build: round
+    hair: spiky
+    outfit: plain
+    colors: { skin: "#ffe6d2", hair: "#2a211c", shirt: "#f2994a", pants: "#4a3a2c" }
+  # Đức: slim, fair
+  - id: duc
+    x: -120
+    scale: 1.6
+    build: slim
+    hair: short
+    outfit: belted
+    colors: { skin: "#ffeadb", hair: "#1e1e1e", shirt: "#4fb286", pants: "#2f4f43" }
+  # Hiếu: fair, a bit round, glasses
+  - id: hieu
+    x: -120
+    scale: 1.6
+    build: round
+    glasses: true
+    hair: side
+    outfit: plain
+    colors: { skin: "#ffe2cb", hair: "#3a2a20", shirt: "#9b6bd6", pants: "#3a3150" }
+  # Tài: medium skin tone, slim
+  - id: tai
+    x: -120
+    scale: 1.6
+    build: slim
+    hair: side
+    outfit: belted
+    colors: { skin: "#e6b089", hair: "#241b16", shirt: "#e0504a", pants: "#333333" }
+
+actions:
+  # Walk in one after another; the first one goes furthest so the line fills up.
+  - { char: hoang, do: walk, to: 1040, speed: 200, at: 0.3 }
+  - { char: tu,    do: walk, to: 850,  speed: 200, at: 1.2 }
+  - { char: duc,   do: walk, to: 660,  speed: 200, at: 2.1 }
+  - { char: hieu,  do: walk, to: 470,  speed: 200, at: 3.0 }
+  - { char: tai,   do: walk, to: 280,  speed: 200, at: 3.9 }
+
+  # Introductions, front of the line first.
+  - { char: hoang, do: say, text: "Mình là Hoàng!", at: "+0.3" }
+  - { char: hoang, do: wave, duration: 1.6, at: "with" }
+  - { char: hoang, do: expression, value: happy, at: "with" }
+
+  - { char: tu, do: say, text: "Tú đây!" }
+  - { char: tu, do: nod, duration: 1.5, at: "with" }
+  - { char: tu, do: expression, value: happy, at: "with" }
+
+  - { char: duc, do: say, text: "Mình là Đức." }
+  - { char: duc, do: gesture, duration: 1.6, at: "with" }
+  - { char: duc, do: expression, value: wink, duration: 1.4, at: "with" }
+
+  - { char: hieu, do: say, text: "Hiếu, rất vui được gặp!" }
+  - { char: hieu, do: think, duration: 2, at: "with" }
+  - { char: hieu, do: expression, value: thinking, duration: 2, at: "with" }
+
+  - { char: tai, do: say, text: "Còn mình là Tài!" }
+  - { char: tai, do: jump, at: "with" }
+  - { char: tai, do: expression, value: happy, at: "with" }
+
+  # Everyone celebrates.
+  - { char: hoang, do: cheer, duration: 2, at: "+0.2" }
+  - { char: tu,    do: cheer, duration: 2, at: "with" }
+  - { char: duc,   do: cheer, duration: 2, at: "with" }
+  - { char: hieu,  do: cheer, duration: 2, at: "with" }
+  - { char: tai,   do: cheer, duration: 2, at: "with" }
+  - { char: duc,   do: expression, value: happy, at: "with" }
+  - { char: hieu,  do: expression, value: happy, at: "with" }

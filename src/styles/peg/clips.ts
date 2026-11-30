@@ -1,0 +1,97 @@
+import type { Clip } from '../../clips/clip.js';
+
+/**
+ * Clips for the peg rig. Values are deltas from rest; hands move by x/y offsets
+ * (they float, there are no arms). Authored facing right: positive body rotation
+ * leans forward. Timing follows Animate-style presets and is meant to be played
+ * with held frames (see CharacterStyle.hold).
+ */
+
+const loop = (name: string, duration: number, tracks: Clip['tracks']): Clip => ({ name, duration, loop: true, tracks });
+const once = (name: string, duration: number, tracks: Clip['tracks']): Clip => ({ name, duration, loop: false, tracks });
+
+export const pegClips: Record<string, Clip> = {
+  idle: loop('idle', 2.4, {
+    body: { sy: [[0, 0], [0.5, 0.02], [1, 0]] },
+    head: { rot: [[0, 0], [0.5, 2], [1, 0]] },
+    handF: { y: [[0, 0], [0.5, -2], [1, 0]] },
+    handB: { y: [[0, 0], [0.5, -1.5], [1, 0]] },
+  }),
+
+  // One stride; the body bobs twice per cycle, leans slightly and slides (no legs).
+  walk: loop('walk', 1, {
+    body: { y: [[0, 0], [0.25, -5], [0.5, 0], [0.75, -5], [1, 0]], rot: [[0, 4], [1, 4]] },
+    head: { rot: [[0, -2], [0.25, 0], [0.5, -2], [0.75, 0], [1, -2]] },
+    handF: { x: [[0, -5], [0.5, 5], [1, -5]], y: [[0, 0], [0.25, -3], [0.5, 0], [0.75, -3], [1, 0]] },
+    handB: { x: [[0, 5], [0.5, -5], [1, 5]], y: [[0, -2], [0.25, 0], [0.5, -2], [0.75, 0], [1, -2]] },
+  }),
+
+  run: loop('run', 1, {
+    body: { y: [[0, 0], [0.25, -10], [0.5, 0], [0.75, -10], [1, 0]], rot: [[0, 10], [1, 10]] },
+    head: { rot: [[0, -6], [1, -6]] },
+    handF: { x: [[0, -10], [0.5, 10], [1, -10]], y: [[0, -8], [0.25, -14], [0.5, -8], [0.75, -14], [1, -8]] },
+    handB: { x: [[0, 10], [0.5, -10], [1, 10]], y: [[0, -8], [0.25, -2], [0.5, -8], [0.75, -2], [1, -8]] },
+  }),
+
+  // Hand raised beside the head, wiggling.
+  wave: loop('wave', 0.5, {
+    handF: { x: [[0, 8], [0.5, 13], [1, 8]], y: [[0, -44], [0.5, -49], [1, -44]] },
+    head: { rot: [[0, -3], [1, -3]] },
+  }),
+
+  // 20 degree head nods (Animate preset), positive tips the face down.
+  nod: loop('nod', 0.75, {
+    head: { rot: [[0, 0], [0.35, 18], [0.7, -2], [1, 0]] },
+  }),
+
+  shakeHead: loop('shakeHead', 0.6, {
+    head: { x: [[0, 0], [0.25, -3], [0.75, 3], [1, 0]], rot: [[0, 0], [0.25, -6], [0.75, 6], [1, 0]] },
+  }),
+
+  jump: once('jump', 1, {
+    root: { y: [[0, 0], [0.2, 0], [0.45, -80], [0.6, -80], [0.85, 0], [1, 0]] },
+    body: { sy: [[0, 0], [0.18, -0.14], [0.3, 0.1], [0.6, 0.04], [0.85, 0], [0.9, -0.12], [1, 0]] },
+    handF: { x: [[0, 0], [0.4, 6], [0.9, 0]], y: [[0, 0], [0.2, 6], [0.4, -34], [0.7, -30], [0.9, 4], [1, 0]] },
+    handB: { x: [[0, 0], [0.4, -4], [0.9, 0]], y: [[0, 0], [0.2, 6], [0.4, -30], [0.7, -26], [0.9, 4], [1, 0]] },
+  }),
+
+  cheer: loop('cheer', 0.5, {
+    body: { y: [[0, 0], [0.5, -4], [1, 0]] },
+    handF: { x: [[0, 12], [1, 12]], y: [[0, -84], [0.5, -74], [1, -84]] },
+    handB: { x: [[0, -2], [1, -2]], y: [[0, -74], [0.5, -86], [1, -74]] },
+    head: { rot: [[0, -6], [1, -6]] },
+  }),
+
+  // Hand under the chin.
+  think: loop('think', 2, {
+    handF: { x: [[0, -10], [1, -10]], y: [[0, -28], [0.5, -30], [1, -28]] },
+    head: { rot: [[0, -6], [0.5, -8], [1, -6]] },
+  }),
+
+  gesture: loop('gesture', 1.2, {
+    handF: { x: [[0, 10], [0.3, 16], [0.6, 8], [1, 10]], y: [[0, -14], [0.3, -20], [0.6, -12], [1, -14]] },
+  }),
+
+  // No legs: sitting reads as a settled squash.
+  sit: loop('sit', 1, {
+    body: { sy: [[0, -0.1], [1, -0.1]] },
+    handF: { y: [[0, 4], [1, 4]] },
+    handB: { y: [[0, 4], [1, 4]] },
+  }),
+
+  // Jittery shiver; reads best with held frames.
+  tremble: loop('tremble', 0.4, {
+    root: { x: [[0, 0], [0.2, 2.5], [0.4, -2], [0.6, 1.5], [0.8, -2.5], [1, 0]] },
+    handF: { y: [[0, 2], [1, 2]] },
+    handB: { y: [[0, 2], [1, 2]] },
+  }),
+
+  // Quick hop with hands flying up, then settle.
+  startle: once('startle', 0.7, {
+    root: { y: [[0, 0], [0.15, -22], [0.35, 0], [1, 0]] },
+    body: { sy: [[0, 0], [0.15, 0.1], [0.35, -0.08], [0.5, 0], [1, 0]] },
+    handF: { x: [[0, 0], [0.15, 6], [0.6, 0]], y: [[0, 0], [0.15, -40], [0.5, -10], [1, 0]] },
+    handB: { x: [[0, 0], [0.15, -6], [0.6, 0]], y: [[0, 0], [0.15, -36], [0.5, -8], [1, 0]] },
+    head: { rot: [[0, 0], [0.15, -8], [0.5, 0], [1, 0]] },
+  }),
+};

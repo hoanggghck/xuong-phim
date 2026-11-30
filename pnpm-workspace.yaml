@@ -1,0 +1,4 @@
+allowBuilds:
+  ffmpeg-static: true
+  "@napi-rs/canvas": true
+  esbuild: true

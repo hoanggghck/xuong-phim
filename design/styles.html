@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>toonscript — art direction</title>
+<style>
+  body { margin: 0; background: #121318; color: #e9e9ee; font: 14px/1.5 "Segoe UI", system-ui, sans-serif; }
+  header { padding: 28px 32px 4px; }
+  h1 { margin: 0; font-size: 22px; letter-spacing: .01em; }
+  header p { margin: 6px 0 0; color: #9a9fae; max-width: 820px; }
+  main { display: grid; grid-template-columns: repeat(auto-fill, minmax(560px, 1fr)); gap: 22px; padding: 20px 32px 40px; }
+  .card { background: #1b1d24; border: 1px solid #2a2d37; border-radius: 12px; overflow: hidden; }
+  .card svg { display: block; width: 100%; height: auto; }
+  .info { padding: 14px 18px 18px; }
+  .info h2 { margin: 0; font-size: 16px; display: flex; gap: 10px; align-items: baseline; }
+  .num { color: #ffb347; font-weight: 700; }
+  .tag { font-size: 12px; color: #9a9fae; font-weight: 400; }
+  .info p { margin: 6px 0 10px; color: #c4c7d2; }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 0; font-size: 13px; }
+  dt { color: #8a8f9e; }
+  dd { margin: 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Art direction — pick a style</h1>
+  <p>Same scene in five styles: An waves and greets Bình. Every character is still built from separate pieces
+  (head, torso, upper arm, forearm, legs) so each style can be driven by the existing bone rig and clips.
+  The small loops show how each style feels in motion.</p>
+</header>
+<main id="board"></main>
+
+<script>
+// ---------------------------------------------------------------- animation helpers (SMIL, local coordinates)
+const ease = 'calcMode="spline" keyTimes="0;0.5;1" keySplines=".45 0 .55 1;.45 0 .55 1"';
+const rot = (a, b, cx, cy, dur, begin = 0) =>
+  `<animateTransform attributeName="transform" type="rotate" values="${a} ${cx} ${cy};${b} ${cx} ${cy};${a} ${cx} ${cy}" dur="${dur}s" begin="${begin}s" repeatCount="indefinite" ${ease}/>`;
+/** Stop-motion rotation: holds each pose (paper cut-out feel). */
+const rotSteps = (angles, cx, cy, dur) =>
+  `<animateTransform attributeName="transform" type="rotate" values="${angles.map((a) => `${a} ${cx} ${cy}`).join(';')}" dur="${dur}s" repeatCount="indefinite" calcMode="discrete"/>`;
+const bob = (amp, dur, begin = 0) =>
+  `<animateTransform attributeName="transform" type="translate" values="0 0;0 ${-amp};0 0" dur="${dur}s" begin="${begin}s" repeatCount="indefinite" ${ease}/>`;
+const blink = (dur = 3.6, begin = 0) =>
+  `<animateTransform attributeName="transform" type="scale" values="1 1;1 1;1 0.08;1 1" keyTimes="0;0.93;0.965;1" dur="${dur}s" begin="${begin}s" repeatCount="indefinite"/>`;
+const talk = (ry) => `<animate attributeName="ry" values="1.2;${ry};2;${ry * 0.75};1.2" dur="0.55s" repeatCount="indefinite"/>`;
+const eye = (cx, cy, inner, dur, begin) => `<g transform="translate(${cx} ${cy})"><g>${blink(dur, begin)}${inner}</g></g>`;
+const place = (x, y, flip, body, s = 1) => `<g transform="translate(${x} ${y}) scale(${flip * s} ${s})">${body}</g>`;
+
+// ================================================================ 1. FLAT VECTOR
+function flatChar(o) {
+  const ink = '#2b2540';
+  const line = (d, c, w) => `<path d="${d}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" fill="none"/>`;
+  const backHair = o.long
+    ? `<path d="M-25 -168 C-42 -132 -38 -102 -20 -96 L18 -100 C8 -118 30 -140 27 -168 Z" fill="${o.hairD}"/>` : '';
+  const frontArm = o.wave
+    ? `<g>${rot(-6, 6, 8, -110, 2.4)}
+         <g>${rot(-4, 26, 36, -124, 0.7)}${line('M36 -124 L46 -147', o.skin, 10)}<circle cx="48" cy="-152" r="7.5" fill="${o.skin}"/></g>
+         ${line('M8 -110 L36 -124', o.shirt, 12)}
+       </g>`
+    : `<g>${rot(0, -4, 8, -110, 3)}${line('M11 -86 L13 -66', o.skin, 10)}<circle cx="13.5" cy="-62" r="6.5" fill="${o.skin}"/>${line('M8 -108 L11 -86', o.shirt, 12)}</g>`;
+  const mouth = o.talk
+    ? `<ellipse cx="20" cy="-139" rx="4.5" ry="3" fill="#7a2f3a">${talk(4)}</ellipse>`
+    : line('M14 -141 Q20 -135 26 -141', ink, 2.6);
+  return `
+  <defs><clipPath id="${o.id}-h"><circle cx="2" cy="-154" r="30"/></clipPath>
+        <clipPath id="${o.id}-t"><rect x="-21" y="-122" width="42" height="68" rx="17"/></clipPath></defs>
+  <ellipse cx="0" cy="1" rx="32" ry="5" fill="#000" opacity=".14"/>
+  <g>${bob(2.5, 1.8, o.begin)}
+    ${backHair}
+    ${line('M-9 -106 L-13 -84', o.shirtD, 12)}${line('M-13 -84 L-15 -66', o.skinD, 10)}<circle cx="-15.5" cy="-62" r="6.5" fill="${o.skinD}"/>
+    <rect x="-12" y="-60" width="11" height="58" rx="5" fill="${o.pantsD}"/><ellipse cx="-4" cy="-3" rx="10" ry="5" fill="${ink}"/>
+    <rect x="1" y="-60" width="11" height="58" rx="5" fill="${o.pants}"/><ellipse cx="10" cy="-3" rx="11" ry="5" fill="${ink}"/>
+    <rect x="-21" y="-122" width="42" height="68" rx="17" fill="${o.shirt}"/>
+    <rect x="9" y="-130" width="20" height="80" fill="${o.shirtD}" clip-path="url(#${o.id}-t)"/>
+    <path d="M-8 -121 Q0 -112 8 -121 Z" fill="${o.skinD}"/>
+    <g>${rot(-2, 3, 0, -126, 3.2, o.begin)}
+      <rect x="-5" y="-134" width="10" height="14" fill="${o.skinD}"/>
+      <circle cx="2" cy="-154" r="30" fill="${o.skinD}"/>
+      <circle cx="-5" cy="-158" r="29" fill="${o.skin}" clip-path="url(#${o.id}-h)"/>
+      <ellipse cx="-19" cy="-150" rx="4.5" ry="6.5" fill="${o.skinD}"/>
+      <path d="M-29 -146 C-34 -190 22 -198 32 -164 C22 -170 14 -170 8 -165 C2 -171 -10 -170 -14 -160 C-18 -156 -22 -150 -22 -142 Z" fill="${o.hair}"/>
+      ${o.long ? `<path d="M-29 -150 C-32 -128 -30 -112 -24 -104 C-22 -118 -22 -132 -20 -146 Z" fill="${o.hair}"/>` : ''}
+      ${line('M9 -164 Q13 -166 17 -164 M21 -164 Q25 -166 29 -164', o.hair, 2.6)}
+      ${eye(13, -153, `<ellipse rx="3" ry="4.2" fill="${ink}"/>`, 3.6, o.begin)}
+      ${eye(25, -153, `<ellipse rx="3" ry="4.2" fill="${ink}"/>`, 3.6, o.begin)}
+      <circle cx="26" cy="-141" r="5" fill="#ff7a6b" opacity=".45"/>
+      ${mouth}
+    </g>
+    ${frontArm}
+  </g>`;
+}
+
+function flatScene() {
+  const bubble = `<g transform="translate(118 30)"><rect width="164" height="46" rx="23" fill="#fff"/>
+    <path d="M70 44 L86 64 L92 44 Z" fill="#fff"/>
+    <text x="82" y="30" text-anchor="middle" font-family="Segoe UI, sans-serif" font-weight="700" font-size="20" fill="#2b2540">Chào Bình!</text></g>`;
+  return `<svg viewBox="0 0 560 340" xmlns="http://www.w3.org/2000/svg">
+    <rect width="560" height="340" fill="#9fd8cf"/>
+    <circle cx="462" cy="74" r="54" fill="#ffd56b" opacity=".25"/><circle cx="462" cy="74" r="36" fill="#ffd56b"/>
+    <g fill="#fff" opacity=".9"><rect x="60" y="66" width="120" height="26" rx="13"/><rect x="88" y="50" width="62" height="30" rx="15"/>
+      <rect x="330" y="40" width="80" height="18" rx="9"/></g>
+    <path d="M0 246 C90 188 170 198 262 236 C334 196 452 186 560 232 V340 H0 Z" fill="#78c3a8"/>
+    <path d="M0 270 C120 246 250 262 330 268 C420 250 500 252 560 262 V340 H0 Z" fill="#5aa98d"/>
+    <rect y="280" width="560" height="60" fill="#4b977e"/>
+    <rect x="496" y="222" width="9" height="60" rx="3" fill="#2f6a57"/>
+    <circle cx="500" cy="204" r="30" fill="#3f8f74"/><path d="M500 174 A30 30 0 0 1 500 234 Z" fill="#357d65"/>
+    ${place(200, 280, 1, flatChar({ id: 'f1', wave: true, talk: true, begin: 0, skin: '#f6c29a', skinD: '#e3a57c', hair: '#2b2540', shirt: '#ff6b57', shirtD: '#e2503e', pants: '#2f3b63', pantsD: '#25304f' }))}
+    ${place(372, 280, -1, flatChar({ id: 'f2', long: true, begin: 0.7, skin: '#d99a6c', skinD: '#c3825a', hair: '#7a3e22', hairD: '#62301a', shirt: '#5b6cff', shirtD: '#4656e0', pants: '#3a3a52', pantsD: '#2d2d42' }))}
+    ${bubble}
+  </svg>`;
+}
+
+// ================================================================ 2. CHIBI / KAWAII
+function chibiChar(o) {
+  const OL = '#4a2e3d';
+  const cap = (x1, y1, x2, y2, w, c) =>
+    `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="${OL}" stroke-width="${w + 6}" stroke-linecap="round"/><path d="M${x1} ${y1} L${x2} ${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+  const hand = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${o.skin}" stroke="${OL}" stroke-width="3"/>`;
+  const eyeInner = `<ellipse rx="6.5" ry="9" fill="#3b2633"/><ellipse cy="3.5" rx="4.6" ry="4" fill="${o.iris}" opacity=".85"/><circle cx="1.8" cy="-3.6" r="2.7" fill="#fff"/><circle cx="-2.2" cy="3" r="1.3" fill="#fff"/>`;
+  const frontArm = o.wave
+    ? `<g>${rot(-6, 8, 9, -64, 2.2)}<!--chibi-wave-->
+         <g>${rot(-22, 14, 34, -74, 0.6)}${cap(34, -74, 48, -90, 8, o.skin)}${hand(51, -94, 7)}</g>
+         ${cap(9, -64, 34, -74, 8, o.shirt)}
+       </g>`
+    : `<g>${rot(0, -5, 9, -64, 2.6)}${cap(9, -64, 15, -42, 8, o.shirt)}${hand(16, -38, 6.5)}</g>`;
+  const mouth = o.talk
+    ? `<ellipse cx="12" cy="-87" rx="4.2" ry="3" fill="#c0485e" stroke="${OL}" stroke-width="2">${talk(4.5)}</ellipse>`
+    : `<path d="M5 -90 Q8.5 -85.5 12 -90 Q15.5 -85.5 19 -90" stroke="${OL}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+  const buns = o.buns
+    ? `<circle cx="-30" cy="-150" r="16" fill="${o.hair}" stroke="${OL}" stroke-width="3"/><circle cx="34" cy="-152" r="16" fill="${o.hair}" stroke="${OL}" stroke-width="3"/>` : '';
+  return `
+  <ellipse cx="0" cy="1" rx="30" ry="5" fill="${OL}" opacity=".15"/>
+  <g>${bob(3, 1.4, o.begin)}
+    ${cap(-9, -64, -16, -42, 8, o.shirtD)}${hand(-17, -38, 6.5)}
+    ${cap(-6, -28, -7, -8, 9, o.legs)}${cap(7, -28, 8, -8, 9, o.legs)}
+    <ellipse cx="-6" cy="-5" rx="10" ry="6.5" fill="${o.shoe}" stroke="${OL}" stroke-width="3"/>
+    <ellipse cx="10" cy="-5" rx="10" ry="6.5" fill="${o.shoe}" stroke="${OL}" stroke-width="3"/>
+    <path d="M-17 -70 Q0 -76 17 -70 L23 -25 Q0 -18 -23 -25 Z" fill="${o.shirt}" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/>
+    ${o.bow ? `<path d="M0 -70 L-9 -76 L-9 -63 Z M0 -70 L9 -76 L9 -63 Z" fill="#ff7aa8" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/>` : `<path d="M-7 -72 Q0 -64 7 -72" stroke="${OL}" stroke-width="2.4" fill="#fff"/>`}
+    <g>${rot(-3, 3, 0, -72, 2.8, o.begin)}
+      ${buns}
+      <circle cx="2" cy="-112" r="44" fill="${o.skin}" stroke="${OL}" stroke-width="3"/>
+      <path d="M-42 -100 C-52 -162 46 -174 47 -110 C40 -124 32 -128 26 -120 C22 -133 10 -135 6 -124 C0 -135 -13 -133 -15 -120 C-23 -128 -35 -122 -42 -100 Z" fill="${o.hair}" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/>
+      ${o.locks ? `<path d="M-41 -106 C-48 -84 -42 -70 -33 -64 C-34 -80 -33 -94 -30 -108 Z" fill="${o.hair}" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/>` : ''}
+      ${eye(-4, -103, eyeInner, 3.2, o.begin)}${eye(22, -103, eyeInner, 3.2, o.begin)}
+      <ellipse cx="-14" cy="-89" rx="7" ry="4" fill="#ff8fab" opacity=".6"/><ellipse cx="32" cy="-89" rx="7" ry="4" fill="#ff8fab" opacity=".6"/>
+      ${mouth}
+    </g>
+    ${frontArm}
+  </g>`;
+}
+
+function chibiScene() {
+  const OL = '#4a2e3d';
+  const star = (x, y, s, begin) => `<path d="M${x} ${y - s} Q${x} ${y} ${x + s} ${y} Q${x} ${y} ${x} ${y + s} Q${x} ${y} ${x - s} ${y} Q${x} ${y} ${x} ${y - s} Z" fill="#fff7b0" stroke="${OL}" stroke-width="1.5">
+    <animate attributeName="opacity" values="1;.2;1" dur="1.6s" begin="${begin}s" repeatCount="indefinite"/></path>`;
+  const flower = (x, y, c) => `<g transform="translate(${x} ${y})" stroke="${OL}" stroke-width="2"><path d="M0 0 V14" /><circle cx="-5" cy="-2" r="4.5" fill="${c}"/><circle cx="5" cy="-2" r="4.5" fill="${c}"/><circle cx="0" cy="-7" r="4.5" fill="${c}"/><circle cx="0" cy="3" r="4.5" fill="${c}"/><circle r="3" fill="#ffe08a"/></g>`;
+  return `<svg viewBox="0 0 560 340" xmlns="http://www.w3.org/2000/svg">
+    <defs><linearGradient id="c-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd9e8"/><stop offset="1" stop-color="#e2f0ff"/></linearGradient></defs>
+    <rect width="560" height="340" fill="url(#c-sky)"/>
+    <path d="M60 92 a22 22 0 0 1 30 -26 a28 28 0 0 1 52 6 a20 20 0 0 1 10 38 h-86 a18 18 0 0 1 -6 -18 Z" fill="#fff" stroke="${OL}" stroke-width="3"/>
+    <path d="M400 70 a16 16 0 0 1 24 -18 a22 22 0 0 1 40 6 a15 15 0 0 1 6 28 h-64 a14 14 0 0 1 -6 -16 Z" fill="#fff" stroke="${OL}" stroke-width="3"/>
+    ${star(330, 50, 9, 0)}${star(500, 130, 7, .5)}${star(40, 170, 6, 1)}${star(270, 120, 6, .8)}
+    <path d="M-4 268 C80 250 160 262 260 270 C350 256 450 252 564 266 V344 H-4 Z" fill="#c7efc2" stroke="${OL}" stroke-width="3"/>
+    ${flower(70, 290, '#ffb3cf')}${flower(110, 306, '#b8d4ff')}${flower(470, 296, '#ffd38a')}${flower(515, 312, '#ffb3cf')}
+    ${place(210, 286, 1, chibiChar({ wave: true, talk: true, begin: 0, skin: '#ffe0cc', hair: '#7a4b3a', iris: '#a0603f', shirt: '#8fe3c8', shirtD: '#6fcaa9', legs: '#ffffff', shoe: '#7a4b3a' }))}
+    ${place(370, 286, -1, chibiChar({ buns: true, locks: true, bow: true, begin: .6, skin: '#ffe6d6', hair: '#ff9ec4', iris: '#8a5ad0', shirt: '#cdb8ff', shirtD: '#b39cf0', legs: '#ffffff', shoe: '#8a5ad0' }))}
+    <g transform="translate(118 30)">
+      <rect width="170" height="50" rx="25" fill="#fff" stroke="${OL}" stroke-width="3"/>
+      <path d="M76 48 L90 70 L98 48" fill="#fff" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/><rect x="74" y="44" width="26" height="6" fill="#fff"/>
+      <text x="78" y="32" text-anchor="middle" font-family="Arial Rounded MT Bold, Segoe UI, sans-serif" font-size="20" fill="${OL}">Chào Bình!</text>
+      <path d="M150 20 c-3 -5 -10 -3 -8 3 l8 8 l8 -8 c2 -6 -5 -8 -8 -3 Z" fill="#ff7aa8"/>
+    </g>
+  </svg>`;
+}
+
+// ================================================================ 3. DOODLE / HAND-DRAWN INK
+function doodleChar(o) {
+  const ink = '#232323';
+  const s = (d, w = 3) => `<path d="${d}" stroke="${ink}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
+  const body = 'M-14 -116 C-26 -90 -22 -64 -12 -56 L16 -58 C24 -70 22 -98 12 -118 Q0 -124 -14 -116 Z';
+  const hair = o.long
+    ? `<ellipse cx="6" cy="-160" rx="30" ry="16" fill="${o.hairC}" opacity=".85" transform="translate(4 3)"/>
+       ${s('M-22 -160 Q-30 -130 -26 -106 M-16 -168 Q-24 -140 -19 -114 M-22 -162 Q2 -190 28 -162 M-12 -170 Q4 -180 20 -168')}`
+    : `<path d="M-24 -158 L-18 -174 L-11 -162 L-4 -178 L3 -164 L10 -180 L16 -165 L24 -176 L27 -160 Z" fill="${o.hairC}" opacity=".85" transform="translate(3 3)"/>
+       ${s('M-24 -158 L-18 -174 L-11 -162 L-4 -178 L3 -164 L10 -180 L16 -165 L24 -176 L27 -160')}`;
+  const frontArm = o.wave
+    ? `<g>${rot(-6, 6, 10, -106, 2.2)}
+         <g>${rot(-24, 14, 28, -124, 0.62)}${s('M28 -124 Q31 -138 32 -148')}<circle cx="33" cy="-153" r="5.5" fill="#fbf8ef" stroke="${ink}" stroke-width="3"/>
+           ${s('M42 -166 q6 7 0 14 M48 -170 q9 11 0 22', 2.2)}</g>
+         ${s('M10 -106 Q22 -112 28 -124')}
+       </g>`
+    : `<g>${rot(0, -6, 10, -106, 2.8)}${s('M10 -106 Q18 -86 16 -66')}<circle cx="16" cy="-62" r="5" fill="#fbf8ef" stroke="${ink}" stroke-width="3"/></g>`;
+  const mouth = o.talk
+    ? `<ellipse cx="15" cy="-134" rx="4" ry="3" fill="${ink}">${talk(4.5)}</ellipse>`
+    : s('M8 -136 Q15 -129 22 -137');
+  return `
+  <g>${bob(2, 1.6, o.begin)}
+    ${s('M-6 -58 Q-8 -30 -11 -2 M-11 -2 L-21 -2 M8 -58 Q10 -30 12 -2 M12 -2 L24 -2')}
+    ${s('M-12 -106 Q-22 -86 -20 -66')}<circle cx="-20" cy="-62" r="5" fill="#fbf8ef" stroke="${ink}" stroke-width="3"/>
+    <path d="${body}" fill="${o.color}" opacity=".85" transform="translate(5 4)" style="mix-blend-mode:multiply"/>
+    ${s(body)}
+    ${s('M-4 -104 L-2 -92 M4 -84 L6 -72', 2)}
+    <g>${rot(-3, 3, 0, -120, 3, o.begin)}
+      <circle cx="2" cy="-146" r="26" fill="#fbf8ef"/>
+      ${hair}
+      ${s('M-24 -146 C-24 -164 -8 -174 4 -172 C20 -172 30 -160 28 -144 C27 -128 14 -119 0 -120 C-14 -121 -24 -132 -24 -146')}
+      ${eye(10, -149, `<circle r="2.8" fill="${ink}"/>`, 3.4, o.begin)}${eye(21, -149, `<circle r="2.8" fill="${ink}"/>`, 3.4, o.begin)}
+      ${s('M21 -140 l4 -3 M25 -139 l4 -3', 1.8).replace(ink, '#e2504a')}
+      ${mouth}
+    </g>
+    ${frontArm}
+  </g>`;
+}
+
+function doodleScene() {
+  const ink = '#232323';
+  const lines = Array.from({ length: 14 }, (_, i) => `<line x1="0" x2="560" y1="${22 + i * 24}" y2="${22 + i * 24}" stroke="#cfe0f2" stroke-width="1"/>`).join('');
+  return `<svg viewBox="0 0 560 340" xmlns="http://www.w3.org/2000/svg">
+    <defs><filter id="d-wob" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="1" result="n"><animate attributeName="seed" values="1;5;9" dur=".42s" calcMode="discrete" repeatCount="indefinite"/></feTurbulence>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G"/></filter></defs>
+    <rect width="560" height="340" fill="#fbf8ef"/>${lines}<line x1="46" x2="46" y1="0" y2="340" stroke="#f2b8b8" stroke-width="1.5"/>
+    <g filter="url(#d-wob)" stroke="${ink}" stroke-width="3" stroke-linecap="round" fill="none">
+      <circle cx="470" cy="70" r="24" fill="#ffd84a" fill-opacity=".8"/>
+      <path d="M470 30 v-10 M470 110 v10 M430 70 h-10 M510 70 h10 M442 42 l-7 -7 M498 98 l7 7 M498 42 l7 -7 M442 98 l-7 7"/>
+      <path d="M90 282 v-50 M100 282 v-48"/>
+      <path d="M70 236 c-24 -6 -22 -40 4 -40 c2 -24 40 -28 46 -4 c24 -2 26 34 2 40 c-6 10 -46 12 -52 4 Z" fill="#8fd16e" fill-opacity=".75"/>
+      <path d="M0 283 Q70 276 140 284 T280 282 T420 284 T560 281"/>
+      <path d="M160 296 l4 -8 l4 8 M300 300 l4 -8 l4 8 M440 294 l4 -8 l4 8 M520 304 l4 -8 l4 8" stroke-width="2"/>
+      ${place(200, 282, 1, doodleChar({ wave: true, talk: true, begin: 0, color: '#ffd84a', hairC: '#ff9f43' }))}
+      ${place(372, 282, -1, doodleChar({ long: true, begin: .6, color: '#7ec8ff', hairC: '#c58cf5' }))}
+      <path d="M124 56 C120 28 170 18 210 22 C260 26 292 36 286 60 C282 82 240 88 214 84 L202 104 L196 82 C150 84 126 76 124 56 Z" fill="#fff"/>
+    </g>
+    <text x="206" y="62" text-anchor="middle" font-family="Segoe Print, Comic Sans MS, cursive" font-size="21" fill="${ink}">Chào Bình!</text>
+  </svg>`;
+}
+
+// ================================================================ 4. PAPER CUT-OUT (stop motion)
+function paperChar(o) {
+  const pin = (x, y) => `<circle cx="${x}" cy="${y}" r="2.6" fill="#d9ad45" stroke="#8a6a1f" stroke-width="1"/>`;
+  const piece = (inner) => `<g filter="url(#p-cut)">${inner}</g>`;
+  const frontArm = o.wave
+    ? `<g>${rotSteps([-4, 4, 8, 0], 8, -112, 1.6)}
+         <g>${rotSteps([-28, -4, 18, -4], 30, -130, 0.66)}
+           ${piece(`<rect x="25" y="-160" width="10" height="32" rx="4" fill="${o.skin}" transform="rotate(8 30 -130)"/><circle cx="34" cy="-162" r="7.5" fill="${o.skin}"/>`)}
+         </g>
+         ${piece(`<rect x="2" y="-117" width="34" height="13" rx="5" fill="${o.shirtD}" transform="rotate(-40 8 -112)"/>`)}
+         ${pin(8, -112)}${pin(30, -130)}
+       </g>`
+    : `<g>${rotSteps([0, -4, 0, 3], 8, -112, 2)}${piece(`<rect x="2" y="-114" width="13" height="30" rx="5" fill="${o.shirtD}"/><rect x="4" y="-88" width="10" height="26" rx="4" fill="${o.skin}"/><circle cx="9" cy="-60" r="7" fill="${o.skin}"/>`)}${pin(8, -110)}${pin(9, -86)}</g>`;
+  const mouth = o.talk
+    ? `<ellipse cx="18" cy="-138" rx="6" ry="3" fill="#8e2b2b">${'<animate attributeName="ry" values="1.5;5;2;4" dur=".5s" calcMode="discrete" repeatCount="indefinite"/>'}</ellipse>`
+    : `<path d="M11 -140 a7 6 0 0 0 14 0 Z" fill="#8e2b2b"/>`;
+  return `
+  <ellipse cx="0" cy="1" rx="30" ry="4.5" fill="#2b1d10" opacity=".18"/>
+  <g>
+    ${piece(`<rect x="-20" y="-112" width="12" height="30" rx="5" fill="${o.shirtD}"/><rect x="-19" y="-86" width="10" height="26" rx="4" fill="${o.skinD}"/><circle cx="-14" cy="-58" r="7" fill="${o.skinD}"/>`)}
+    ${piece(`<rect x="-13" y="-62" width="12" height="56" rx="3" fill="${o.pantsD}"/><path d="M-16 -8 h16 q8 0 8 8 h-24 Z" fill="#3b2a22"/>`)}
+    ${piece(`<rect x="1" y="-62" width="12" height="56" rx="3" fill="${o.pants}"/><path d="M-1 -8 h16 q8 0 8 8 h-24 Z" fill="#3b2a22"/>`)}
+    ${piece(`<path d="M-20 -124 H20 L26 -56 H-26 Z" fill="${o.shirt}"/><rect x="-26" y="-74" width="52" height="8" fill="${o.stripe}"/>`)}
+    ${pin(-14, -110)}${pin(-7, -60)}${pin(7, -60)}
+    <g>${rotSteps([0, 4, 0, -3], 0, -126, 2.4)}
+      ${piece(`<rect x="-6" y="-134" width="12" height="12" fill="${o.skinD}"/>`)}
+      ${o.long ? piece(`<path d="M-30 -168 L-34 -104 L-8 -104 L-10 -150 Z" fill="${o.hair}"/>`) : ''}
+      ${piece(`<circle cx="2" cy="-152" r="28" fill="${o.skin}"/>`)}
+      ${piece(`<circle cx="-10" cy="-150" r="7" fill="${o.skinD}"/>`)}
+      ${piece(o.long
+        ? `<path d="M-28 -150 L-30 -172 L-14 -184 L12 -186 L30 -172 L32 -158 L16 -166 L4 -160 L-8 -168 L-14 -150 Z" fill="${o.hair}"/>`
+        : `<path d="M-28 -148 L-26 -174 L-8 -184 L14 -184 L30 -170 L28 -162 L10 -166 L-12 -164 L-16 -146 Z" fill="${o.hair}"/>`)}
+      ${piece(`<ellipse cx="10" cy="-154" rx="5.5" ry="7" fill="#fff"/><ellipse cx="23" cy="-154" rx="5.5" ry="7" fill="#fff"/>`)}
+      ${eye(12, -153, '<circle r="3" fill="#1d1d1d"/>', 3.2, o.begin)}${eye(25, -153, '<circle r="3" fill="#1d1d1d"/>', 3.2, o.begin)}
+      ${piece(`<path d="M28 -150 L35 -143 L28 -142 Z" fill="${o.skinD}"/>`)}
+      ${piece(mouth)}
+      <circle cx="26" cy="-143" r="4" fill="#ff8d7a" opacity=".55"/>
+    </g>
+    ${frontArm}
+  </g>`;
+}
+
+function paperScene() {
+  return `<svg viewBox="0 0 560 340" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <filter id="p-cut" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="1.6" dy="2.6" stdDeviation="1.2" flood-color="#2b1d10" flood-opacity=".38"/></filter>
+      <filter id="p-torn" x="-5%" y="-10%" width="110%" height="130%">
+        <feTurbulence type="fractalNoise" baseFrequency=".07" numOctaves="3" seed="4" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="8" xChannelSelector="R" yChannelSelector="G" result="d"/>
+        <feDropShadow in="d" dx="0" dy="3" stdDeviation="1.8" flood-color="#2b1d10" flood-opacity=".35"/></filter>
+      <filter id="p-grain"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="2"/><feColorMatrix type="saturate" values="0"/></filter>
+    </defs>
+    <rect width="560" height="340" fill="#b9dbe6"/>
+    <g filter="url(#p-cut)"><polygon points="460,22 470,52 500,40 488,68 518,80 488,92 500,120 470,108 460,138 450,108 420,120 432,92 402,80 432,68 420,40 450,52" fill="#f6c445"/><circle cx="460" cy="80" r="26" fill="#f39c33"/></g>
+    <g filter="url(#p-cut)" fill="#fffdf6"><circle cx="90" cy="76" r="20"/><circle cx="116" cy="66" r="26"/><circle cx="144" cy="78" r="18"/><rect x="88" y="76" width="58" height="20" rx="8"/></g>
+    <path d="M-10 250 C80 196 170 206 270 240 C340 206 450 196 570 236 V350 H-10 Z" fill="#8cc06e" filter="url(#p-torn)"/>
+    <path d="M-10 276 C120 254 250 268 330 272 C420 258 500 258 570 266 V350 H-10 Z" fill="#6fa556" filter="url(#p-torn)"/>
+    <rect x="-10" y="284" width="580" height="70" fill="#c9a074" filter="url(#p-torn)"/>
+    <g filter="url(#p-cut)"><rect x="496" y="216" width="10" height="70" fill="#7b5233"/><polygon points="501,150 532,226 470,226" fill="#3f7f45"/></g>
+    ${place(200, 284, 1, paperChar({ wave: true, talk: true, begin: 0, skin: '#f2c49b', skinD: '#dca77d', hair: '#3b2a22', shirt: '#e2574c', shirtD: '#c4453b', stripe: '#f3d36b', pants: '#35517a', pantsD: '#2b4365' }))}
+    ${place(372, 284, -1, paperChar({ long: true, begin: .5, skin: '#e0a77a', skinD: '#c98f63', hair: '#a8522a', shirt: '#5c8fd6', shirtD: '#4a78bb', stripe: '#ffffff', pants: '#5a4a6e', pantsD: '#4a3c5c' }))}
+    <g transform="translate(116 26) rotate(-3)" filter="url(#p-cut)">
+      <rect width="170" height="52" fill="#fffdf6"/><polygon points="70,52 84,74 92,52" fill="#fffdf6"/>
+      <text x="85" y="34" text-anchor="middle" font-family="Segoe UI, sans-serif" font-weight="800" font-size="21" fill="#3b2a22">Chào Bình!</text>
+    </g>
+    <rect x="150" y="18" width="46" height="14" fill="#f7eec0" opacity=".75" transform="rotate(-12 173 25)"/>
+    <rect width="560" height="340" filter="url(#p-grain)" opacity=".22" style="mix-blend-mode:multiply"/>
+  </svg>`;
+}
+
+// ================================================================ 5. RETRO RUBBER-HOSE (1930s)
+function hoseChar(o) {
+  const K = '#1b1b1b';
+  const glove = (x, y) => `<g transform="translate(${x} ${y})"><circle r="9" fill="#fff" stroke="${K}" stroke-width="3"/><path d="M-3 -4 v6 M1 -5 v6 M5 -4 v6" stroke="${K}" stroke-width="1.6"/><rect x="-7" y="6" width="14" height="5" rx="2" fill="#fff" stroke="${K}" stroke-width="2.5"/></g>`;
+  const pie = `<ellipse rx="5" ry="9" fill="${K}"/><path d="M0.5 -3 L5 -7 L5 -1 Z" fill="${o.face}"/>`;
+  const waveArm = `
+    <path d="M14 -100 C30 -110 36 -128 34 -150" stroke="${K}" stroke-width="6" fill="none" stroke-linecap="round">
+      <animate attributeName="d" values="M14 -100 C30 -110 36 -128 34 -150;M14 -100 C36 -104 46 -124 48 -144;M14 -100 C30 -110 36 -128 34 -150" dur=".7s" repeatCount="indefinite" ${ease}/></path>
+    <g><animateTransform attributeName="transform" type="translate" values="34 -150;48 -144;34 -150" dur=".7s" repeatCount="indefinite" ${ease}/>${glove(0, 0)}</g>`;
+  const restArm = `<path d="M14 -100 C26 -86 26 -74 20 -64" stroke="${K}" stroke-width="6" fill="none" stroke-linecap="round">
+      <animate attributeName="d" values="M14 -100 C26 -86 26 -74 20 -64;M14 -100 C30 -88 30 -76 24 -66;M14 -100 C26 -86 26 -74 20 -64" dur="1s" repeatCount="indefinite" ${ease}/></path>
+    <g><animateTransform attributeName="transform" type="translate" values="20 -60;24 -62;20 -60" dur="1s" repeatCount="indefinite" ${ease}/>${glove(0, 0)}</g>`;
+  const mouth = o.talk
+    ? `<path d="M8 -132 Q20 -114 32 -134 Q20 -126 8 -132 Z" fill="#5a1a12" stroke="${K}" stroke-width="3" stroke-linejoin="round">
+         <animate attributeName="d" values="M8 -132 Q20 -114 32 -134 Q20 -126 8 -132 Z;M8 -132 Q20 -122 32 -134 Q20 -128 8 -132 Z;M8 -132 Q20 -114 32 -134 Q20 -126 8 -132 Z" dur=".5s" repeatCount="indefinite"/></path>`
+    : `<path d="M10 -134 Q20 -122 30 -135" stroke="${K}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  const head = o.lady
+    ? `<path d="M-30 -140 C-40 -190 36 -196 34 -150 C24 -164 6 -170 -6 -160 C-14 -170 -24 -164 -24 -146 Z" fill="${K}"/>
+       <path d="M6 -163 l-3 -5 M12 -164 l-1 -6 M20 -163 l1 -5 M24 -162 l3 -5" stroke="${K}" stroke-width="2"/>`
+    : `<path d="M-28 -160 Q2 -200 32 -160 Z" fill="${K}"/><path d="M-36 -160 Q2 -168 40 -160" stroke="${K}" stroke-width="7" stroke-linecap="round"/>`;
+  return `
+  <ellipse cx="2" cy="1" rx="34" ry="5" fill="${K}" opacity=".25"/>
+  <g><animateTransform attributeName="transform" type="scale" values="1 1;1.05 .94;1 1" dur=".5s" begin="${o.begin}s" repeatCount="indefinite" ${ease}/>
+    <path d="M-14 -100 C-30 -88 -30 -74 -24 -64" stroke="${K}" stroke-width="6" fill="none" stroke-linecap="round"/>${glove(-24, -60)}
+    <path d="M-6 -54 C-8 -36 -12 -20 -10 -8 M6 -54 C8 -36 12 -20 12 -8" stroke="${K}" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <ellipse cx="-12" cy="-6" rx="14" ry="8" fill="${K}"/><ellipse cx="16" cy="-6" rx="15" ry="8" fill="${K}"/>
+    <ellipse cx="20" cy="-9" rx="5" ry="2.5" fill="#fff" opacity=".7"/>
+    <path d="M-22 -58 C-30 -96 -16 -118 0 -118 C16 -118 30 -96 22 -58 C14 -48 -14 -48 -22 -58 Z" fill="${o.cloth}" stroke="${K}" stroke-width="3.5"/>
+    ${o.lady ? `<path d="M-24 -66 C-30 -50 30 -50 24 -66 L30 -48 C10 -40 -10 -40 -30 -48 Z" fill="${o.cloth}" stroke="${K}" stroke-width="3"/>`
+             : `<path d="M-24 -68 C-14 -60 14 -60 24 -68 C24 -60 22 -56 18 -52 C6 -48 -6 -48 -18 -52 C-22 -56 -24 -60 -24 -68 Z" fill="${K}"/><circle cx="2" cy="-96" r="3" fill="#efe4c8"/><circle cx="3" cy="-84" r="3" fill="#efe4c8"/>`}
+    <g>${rot(-3, 3, 0, -118, 1, o.begin)}
+      <circle cx="2" cy="-146" r="30" fill="${o.face}" stroke="${K}" stroke-width="3.5"/>
+      ${head}
+      ${eye(10, -149, pie, 2.8, o.begin)}${eye(24, -149, pie, 2.8, o.begin)}
+      ${o.lady ? '<ellipse cx="31" cy="-139" rx="3" ry="2.5" fill="#1b1b1b"/>' : '<ellipse cx="31" cy="-138" rx="5" ry="4" fill="#1b1b1b"/>'}
+      ${mouth}
+    </g>
+    ${o.wave ? waveArm : restArm}
+  </g>`;
+}
+
+function hoseScene() {
+  const K = '#1b1b1b';
+  return `<svg viewBox="0 0 560 340" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="h-vig" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#3b2c1a" stop-opacity="0"/><stop offset="1" stop-color="#3b2c1a" stop-opacity=".6"/></radialGradient>
+      <filter id="h-grain"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="1"><animate attributeName="seed" values="1;3;5;7" dur=".33s" calcMode="discrete" repeatCount="indefinite"/></feTurbulence><feColorMatrix type="saturate" values="0"/></filter>
+    </defs>
+    <rect width="560" height="340" fill="#efe4c8"/>
+    <g transform="translate(470 76)"><g>${rot(0, 20, 0, 0, 4)}
+      <path d="M0 -50 V-36 M0 50 V36 M-50 0 H-36 M50 0 H36 M-35 -35 l10 10 M35 35 l-10 -10 M35 -35 l-10 10 M-35 35 l10 -10" stroke="${K}" stroke-width="4" stroke-linecap="round"/></g>
+      <circle r="26" fill="#e9c46a" stroke="${K}" stroke-width="3.5"/></g>
+    <path d="M-4 248 C80 196 170 204 262 238 C334 200 452 194 564 236 V344 H-4 Z" fill="#d9c9a3" stroke="${K}" stroke-width="3.5"/>
+    <path d="M-4 280 H564 V344 H-4 Z" fill="#cdb98c" stroke="${K}" stroke-width="3.5"/>
+    <path d="M30 300 h40 M120 318 h60 M260 306 h30 M380 322 h50 M480 302 h40" stroke="${K}" stroke-width="2.5" stroke-linecap="round"/>
+    <g transform="translate(78 282)"><path d="M0 0 C-4 -30 4 -50 0 -70" stroke="${K}" stroke-width="8" fill="none"/><circle cy="-92" r="30" fill="#3e7c78" stroke="${K}" stroke-width="3.5"/></g>
+    ${place(210, 282, 1, hoseChar({ wave: true, talk: true, begin: 0, face: '#f6e7cc', cloth: '#b3412f' }))}
+    ${place(372, 282, -1, hoseChar({ lady: true, begin: .25, face: '#f6e7cc', cloth: '#3e7c78' }))}
+    <g transform="translate(124 28)">
+      <path d="M10 0 H156 Q166 0 166 10 V40 Q166 50 156 50 H96 L84 70 L80 50 H10 Q0 50 0 40 V10 Q0 0 10 0 Z" fill="#fbf4e2" stroke="${K}" stroke-width="3.5" stroke-linejoin="round"/>
+      <text x="83" y="33" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-weight="700" font-size="22" fill="${K}">Chào Bình!</text>
+    </g>
+    <rect width="560" height="340" fill="url(#h-vig)"/>
+    <rect width="560" height="340" filter="url(#h-grain)" opacity=".16" style="mix-blend-mode:multiply"/>
+    <rect width="560" height="340" fill="#000" opacity="0"><animate attributeName="opacity" values="0;.04;0;.02;0" dur=".9s" repeatCount="indefinite"/></rect>
+  </svg>`;
+}
+
+// ================================================================ 0. PEG DOLL (from the user's reference video)
+// All sizes derive from D = head width: total height 2.2D, body 1.1D, outline 0.045D.
+// No neck, no legs, no arms (floating round hands), 3/4 view facing right, no mouth by default.
+const PEG_INK = '#262626';
+const PEG_OL = 2.7; // 0.045 * D with D = 60
+
+function pegFace(expr, begin = 0) {
+  const k = PEG_INK;
+  const st = (d, w = 2.6, c = k) => `<path d="${d}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
+  const dotEyes = (rx = 3.2, ry = 4.6) =>
+    eye(10, -98, `<ellipse rx="${rx}" ry="${ry}" fill="${k}"/><circle cx="1" cy="-1.6" r="1" fill="#fff"/>`, 3.4, begin) +
+    eye(24, -98, `<ellipse rx="${rx}" ry="${ry}" fill="${k}"/><circle cx="1" cy="-1.6" r="1" fill="#fff"/>`, 3.4, begin);
+  const blush = (o = .45) => `<ellipse cx="5" cy="-88" rx="5" ry="3" fill="#ff8a8a" opacity="${o}"/><ellipse cx="29" cy="-88" rx="4.5" ry="3" fill="#ff8a8a" opacity="${o}"/>`;
+  switch (expr) {
+    case 'happy':
+      return blush(.65) + st('M6 -97 Q10 -103 14 -97 M20 -97 Q24 -103 28 -97') + st('M6 -110 Q10 -113 14 -111 M20 -111 Q24 -113 28 -110', 2.4) + st('M14 -86 Q17 -82.5 20 -86', 2.2);
+    case 'angry':
+      return blush(.25) + dotEyes(3, 3.6) + st('M5 -113 L14 -106 M30 -113 L21 -106', 3) +
+        st('M-12 -121 q3 3 0 6 M-4 -121 q-3 3 0 6 M-13 -112 q3 -3 6 0 M-13 -124 q3 3 6 0', 2.2, '#e0393e');
+    case 'sad':
+      return blush(.3) + dotEyes(2.8, 3.8) + st('M6 -105 L14 -110 M28 -105 L20 -110', 2.4) +
+        `<path d="M27 -93 q4.5 6 0 9 q-4.5 -3 0 -9 Z" fill="#6fb7ff" stroke="${k}" stroke-width="1.4"/>`;
+    case 'surprised':
+      return blush(.3) +
+        `<circle cx="10" cy="-98" r="5.5" fill="#fff" stroke="${k}" stroke-width="2"/><circle cx="10.5" cy="-98" r="2.4" fill="${k}"/>` +
+        `<circle cx="24" cy="-98" r="5.5" fill="#fff" stroke="${k}" stroke-width="2"/><circle cx="24.5" cy="-98" r="2.4" fill="${k}"/>` +
+        st('M5 -112 Q10 -116 15 -113 M19 -113 Q24 -116 29 -112', 2.4) + `<ellipse cx="17" cy="-85" rx="2.4" ry="3.4" fill="${k}"/>`;
+    case 'scared':
+      return dotEyes(2.2, 3) + st('M6 -106 L14 -110 M28 -106 L20 -110', 2.4) + st('M13 -86 l2 -1.5 l2 1.5 l2 -1.5 l2 1.5', 1.8) +
+        st('M-8 -125 v9 M-2 -127 v11 M4 -126 v9', 2.4, '#8a6bd1') +
+        `<path d="M-22 -104 q5 6 0 9 q-5 -3 0 -9 Z" fill="#bfe3ff" stroke="${k}" stroke-width="1.4"/>`;
+    default:
+      return blush() + dotEyes() + st('M6 -109 L14 -110 M20 -110 L28 -109', 2.4);
+  }
+}
+
+function pegChar(o) {
+  const k = PEG_INK;
+  const ol = `stroke="${k}" stroke-width="${PEG_OL}" stroke-linejoin="round"`;
+  const hand = (x, y) => `<circle cx="${x}" cy="${y}" r="8" fill="${o.skin}" ${ol}/>`;
+  const backHair = o.long ? `<path d="M-27 -112 C-36 -84 -34 -62 -26 -50 L-4 -54 C-10 -70 -14 -90 -14 -106 Z" fill="${o.hair}" ${ol}/>` : '';
+  const frontHair = o.long
+    ? `<path d="M-30 -100 C-36 -138 14 -146 32 -116 C24 -114 14 -118 8 -124 C0 -114 -14 -112 -20 -104 L-24 -76 L-31 -80 Z" fill="${o.hair}" ${ol}/>`
+    : `<path d="M-30 -98 C-36 -140 14 -146 32 -114 C24 -118 16 -120 8 -116 C2 -124 -12 -122 -18 -112 C-22 -110 -26 -106 -27 -96 Z" fill="${o.hair}" ${ol}/>`;
+  // Held poses (stepped, like 24 fps keys held for several frames).
+  const frontHand = o.wave
+    ? `<g><animateTransform attributeName="transform" type="translate" values="0 0;5 -5;0 0;5 -5;0 0;0 0" dur="1.5s" calcMode="discrete" repeatCount="indefinite"/>${hand(38, -78)}
+         ${`<path d="M48 -92 q5 5 0 10 M53 -95 q8 8 0 16" stroke="${k}" stroke-width="2" fill="none" stroke-linecap="round"/>`}</g>`
+    : `<g><animateTransform attributeName="transform" type="translate" values="0 0;0 -2;0 0" dur="1.2s" calcMode="discrete" repeatCount="indefinite"/>${hand(30, -34)}</g>`;
+  return `
+  <defs><clipPath id="${o.id}-b"><path d="M-24 -66 L-24 -8 Q-24 0 -16 0 L16 0 Q24 0 24 -8 L24 -66 Z"/></clipPath></defs>
+  <ellipse cx="0" cy="2" rx="30" ry="4.5" fill="#000" opacity=".12"/>
+  <g><animateTransform attributeName="transform" type="translate" values="0 0;0 -2;0 0;0 0" dur="1.6s" begin="${o.begin}s" calcMode="discrete" repeatCount="indefinite"/>
+    ${hand(-30, -38)}
+    ${backHair}
+    <path d="M-24 -66 L-24 -8 Q-24 0 -16 0 L16 0 Q24 0 24 -8 L24 -66 Z" fill="${o.cloth}"/>
+    <g clip-path="url(#${o.id}-b)">
+      <rect x="-24" y="-70" width="12" height="72" fill="#000" opacity=".12"/>
+      <rect x="-24" y="-9" width="48" height="10" fill="${o.base}"/>
+      ${o.detail}
+    </g>
+    <path d="M-24 -66 L-24 -8 Q-24 0 -16 0 L16 0 Q24 0 24 -8 L24 -66" fill="none" ${ol}/>
+    <g><animateTransform attributeName="transform" type="rotate" values="0 0 -72;-4 0 -72;0 0 -72;3 0 -72" dur="2.4s" begin="${o.begin}s" calcMode="discrete" repeatCount="indefinite"/>
+      <ellipse cx="-26" cy="-96" rx="6" ry="7.5" fill="${o.skin}" ${ol}/>
+      <ellipse cx="2" cy="-100" rx="31" ry="29" fill="${o.skin}" ${ol}/>
+      ${frontHair}
+      ${pegFace(o.expr ?? 'neutral', o.begin)}
+    </g>
+    ${frontHand}
+  </g>`;
+}
+
+function pegScene() {
+  const k = PEG_INK;
+  return `<svg viewBox="0 0 560 340" xmlns="http://www.w3.org/2000/svg">
+    <rect width="560" height="340" fill="#f6f1e7"/>
+    <g stroke="#e9e1d2" stroke-width="1">${Array.from({ length: 23 }, (_, i) => `<line x1="${i * 26}" x2="${i * 26}" y1="0" y2="340"/>`).join('')}${Array.from({ length: 14 }, (_, i) => `<line y1="${i * 26}" y2="${i * 26}" x1="0" x2="560"/>`).join('')}</g>
+    <path d="M0 262 C120 248 230 256 300 260 C400 248 480 250 560 256 V340 H0 Z" fill="#d8e8c4" stroke="${k}" stroke-width="2.7"/>
+    <g transform="translate(470 262)"><rect x="-4" y="-46" width="8" height="46" fill="#9a6a44" stroke="${k}" stroke-width="2.7"/><circle cy="-66" r="26" fill="#8cc47a" stroke="${k}" stroke-width="2.7"/></g>
+    <g transform="translate(70 262)"><rect x="-3" y="-30" width="6" height="30" fill="#9a6a44" stroke="${k}" stroke-width="2.7"/><circle cy="-44" r="18" fill="#a6d38f" stroke="${k}" stroke-width="2.7"/></g>
+    ${place(208, 272, 1, pegChar({ id: 'g1', wave: true, expr: 'happy', begin: 0, skin: '#ffe1c8', hair: '#2b2b2b', cloth: '#f08a3c', base: '#3a3a3a',
+      detail: `<path d="M-6 -66 L2 -54 L10 -66" fill="#fff" stroke="${k}" stroke-width="2"/><rect x="-24" y="-34" width="48" height="6" fill="#7a3d1c"/><circle cx="12" cy="-46" r="2" fill="${k}"/><circle cx="12" cy="-20" r="2" fill="${k}"/>` }), 1.3)}
+    ${place(362, 272, -1, pegChar({ id: 'g2', long: true, expr: 'surprised', begin: .4, skin: '#ffe6d3', hair: '#3b2418', cloth: '#5a8fd8', base: '#2f3a55',
+      detail: `<path d="M-24 -40 H24" stroke="${k}" stroke-width="2"/><path d="M4 -66 V-2" stroke="#3f6fb5" stroke-width="3"/><circle cx="-6" cy="-58" r="3" fill="#ffd36b" stroke="${k}" stroke-width="1.5"/>` }), 1.3)}
+    <g transform="translate(112 30)">
+      <rect width="168" height="48" rx="14" fill="#fff" stroke="${k}" stroke-width="2.7"/>
+      <path d="M80 46 L96 70 L100 46" fill="#fff" stroke="${k}" stroke-width="2.7" stroke-linejoin="round"/><rect x="78" y="42" width="24" height="6" fill="#fff"/>
+      <text x="84" y="31" text-anchor="middle" font-family="Segoe UI, sans-serif" font-weight="800" font-size="21" fill="${k}">Chào Bình!</text>
+    </g>
+  </svg>`;
+}
+
+function pegExpressions() {
+  const exprs = [['neutral', 'Neutral'], ['happy', 'Happy'], ['angry', 'Angry'], ['sad', 'Sad'], ['surprised', 'Surprised'], ['scared', 'Scared']];
+  return `<svg viewBox="0 0 560 120" xmlns="http://www.w3.org/2000/svg">
+    <rect width="560" height="120" fill="#f6f1e7"/>
+    ${exprs.map(([e, label], i) => `
+      <g transform="translate(${48 + i * 93} 150) scale(.9)">${pegChar({ id: `ge${i}`, expr: e, begin: i * .3, skin: '#ffe1c8', hair: '#2b2b2b', cloth: '#f08a3c', base: '#3a3a3a', detail: '' }).replace(/<ellipse cx="0" cy="2"[^>]*\/>/, '')}</g>
+      <text x="${50 + i * 93}" y="20" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#6b6457">${label}</text>`).join('')}
+  </svg>`;
+}
+
+// ---------------------------------------------------------------- board
+const styles = [
+  { title: 'Peg doll', tag: 'from your reference video', scene: pegScene, extra: pegExpressions,
+    desc: 'Round head, tube body, thick black outline; no neck, legs or arms — round hands float beside the body. 3/4 view facing right, no mouth unless the emotion peaks. Motion uses held keys (stepped, Animate-style timing). Characters here are our own designs.',
+    fit: 'Storytelling, history/legend parodies, explainers with many characters', cost: 'Lowest — fewest parts, no limb solving; expressions + symbols carry the acting' },
+  { title: 'Flat vector', tag: 'modern explainer', scene: flatScene,
+    desc: 'No outlines, geometric shapes, one flat shade per surface. Clean and premium; reads well on small screens.',
+    fit: 'Explainers, product videos, education', cost: 'Low — closest to the current renderer (drop outlines, add shade shapes)' },
+  { title: 'Chibi / kawaii', tag: 'big head, big eyes', scene: chibiScene,
+    desc: 'Head as large as the body, glossy eyes, blush, pastel palette, soft plum outline.',
+    fit: 'Kids content, social clips, stickers, cute storytelling', cost: 'Low–medium — new proportions in the rig, new eye drawing' },
+  { title: 'Doodle ink', tag: 'hand-drawn, boiling line', scene: doodleScene,
+    desc: 'Black marker lines on notebook paper, colour blobs printed slightly off the lines, lines “boil” every few frames.',
+    fit: 'Casual stories, whiteboard-style lessons, humour', cost: 'Medium — wobble filter per frame (cheap in canvas via jittered paths)' },
+  { title: 'Paper cut-out', tag: 'stop motion', scene: paperScene,
+    desc: 'Coloured paper pieces with drop shadows, brass pins at the joints, torn-edge landscape, animated on held poses.',
+    fit: 'Crafty / folk tales, warm brand videos', cost: 'Medium — per-piece shadow + paper grain, stepped (on-twos) timing' },
+  { title: 'Retro rubber-hose', tag: '1930s cartoon', scene: hoseScene,
+    desc: 'Noodle limbs that bend instead of joints, pie-cut eyes, white gloves, squash-and-stretch bounce, film grain and vignette.',
+    fit: 'Comedy, music videos, nostalgic ads', cost: 'Medium–high — limbs become curves (needs a bend solver instead of rigid bones)' },
+];
+
+document.getElementById('board').innerHTML = styles.map((s, i) => `
+  <article class="card">
+    ${s.scene()}
+    ${s.extra ? s.extra() : ''}
+    <div class="info">
+      <h2><span class="num">${i + 1}</span>${s.title}<span class="tag">${s.tag}</span></h2>
+      <p>${s.desc}</p>
+      <dl><dt>Best for</dt><dd>${s.fit}</dd><dt>Engine cost</dt><dd>${s.cost}</dd></dl>
+    </div>
+  </article>`).join('');
+</script>
+</body>
+</html>

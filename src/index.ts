@@ -1,0 +1,14 @@
+export { loadScript, parseScript, ScriptError } from './script/load.js';
+export { scriptSchema } from './script/schema.js';
+export type { Script, CharacterDef, ScriptAction, CameraAction, BackdropShape, Expression, HairStyle } from './script/schema.js';
+export { compile } from './engine/compile.js';
+export { evaluate } from './engine/evaluate.js';
+export { renderVideo, renderStill, renderFrames } from './render/render.js';
+export { drawFrame } from './render/scene.js';
+export { humanoid } from './rig/humanoid.js';
+export { humanoidClips } from './clips/humanoid-clips.js';
+export type { Clip } from './clips/clip.js';
+export type { RigDef, BoneDef, Part, Pose } from './rig/types.js';
+export { styles, getStyle, STYLE_NAMES } from './styles/index.js';
+export type { CharacterStyle, StyleName, DrawContext } from './styles/index.js';
+export { setPlatform } from './render/platform.js';
