@@ -19,10 +19,10 @@ npx tsx src/cli.ts frames my-scene.yaml --every 5
 
 | style | look | motion |
 |-------|------|--------|
-| `peg` (default) | round head, tube body, thick ink outline; no neck, legs or arms — round hands float beside the body; 3/4 view facing right; no mouth unless talking or at an emotional peak | poses held for 2 frames ("on twos", Animate-style); walking = bob + lean + slide |
+| `peg` (default) | round head, tube body, thick ink outline; no neck, legs or arms — round hands float beside the body; 3/4 view facing right; no mouth unless talking or at an emotional peak | smooth; walking = bob + lean + slide |
 | `classic` | jointed humanoid with arms and legs, soft outlines | smooth |
 
-`video.hold` overrides how many frames each pose is held (1 = smooth).
+`video.hold` holds each pose for N frames (2 = "on twos", Animate-style choppy timing); default 1 = smooth.
 
 Peg proportions are expressed in D = head width (60 px at scale 1): total height 2.2 D, body 1.1 D, outline 0.045 D.
 The art direction board that led to this style is in `design/styles.html`; notes from the reference video are in `design/reference-notes.md`.
@@ -41,7 +41,7 @@ The art direction board that led to this style is in `design/styles.html`; notes
 
 ```yaml
 video: { width: 1280, height: 720, fps: 24, style: peg, background: { top: "#f8f3e9", bottom: "#efe6d4" } }
-ground: { y: 600, color: "#dcebc6" }      # null for no ground
+ground: { y: 600, color: "#dcebc6" }      # null for no ground; line: false hides the edge line
 backdrop:                                  # drawn behind characters, in scene coordinates
   - { type: cloud, x: 260, y: 120, size: 1.1 }
   - { type: tree, x: 140, y: 600, size: 1.3 }
@@ -51,7 +51,7 @@ characters:
     scale: 1.6
     facing: right                          # left | right
     build: round                           # slim | regular | round (body width; the head never changes)
-    glasses: true
+    glasses: square                        # false | true (round) | round | square | oval
     hair: buzz                             # short | long | spiky | bun | buzz | side | bald
     outfit: jacket                         # plain | jacket | belted | dress
     expression: neutral

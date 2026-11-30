@@ -122,16 +122,30 @@ const HAIR_FRONT: Record<string, string> = {
   side: 'M-30 -98 C-38 -142 22 -150 34 -110 C30 -116 26 -120 20 -122 C24 -116 24 -112 22 -108 C14 -118 -2 -124 -12 -118 C-20 -114 -25 -106 -27 -96 Z',
 };
 
-/** Round glasses over the eyes, temple arm running back to the ear. */
-const drawGlasses = (ctx: Ctx) => {
+/** Glasses over the eyes (round, square or oval frames), temple arm running back to the ear. */
+const drawGlasses = (ctx: Ctx, shape: 'round' | 'square' | 'oval') => {
   ctx.beginPath();
-  ctx.arc(10, -98, 7, 0, Math.PI * 2);
-  ctx.moveTo(31, -98);
-  ctx.arc(24, -98, 7, 0, Math.PI * 2);
+  switch (shape) {
+    case 'square':
+      ctx.roundRect(2.5, -104.5, 14, 12, 2);
+      ctx.roundRect(18.5, -104.5, 13, 12, 2);
+      break;
+    case 'oval':
+      ctx.ellipse(10, -98, 7.5, 5.2, 0, 0, Math.PI * 2);
+      ctx.moveTo(31, -98);
+      ctx.ellipse(24.5, -98, 6.5, 5.2, 0, 0, Math.PI * 2);
+      break;
+    default:
+      ctx.arc(10, -98, 7, 0, Math.PI * 2);
+      ctx.moveTo(31, -98);
+      ctx.arc(24, -98, 7, 0, Math.PI * 2);
+  }
   ctx.fillStyle = 'rgba(200, 230, 255, 0.25)';
   ctx.fill();
   outline(ctx, 2.2);
   ctx.stroke();
+  // Bridge between the lenses, then the temple arm.
+  stroke(ctx, shape === 'square' ? 'M16.5 -99 L18.5 -99' : 'M17 -99 L18 -99', 2.2);
   stroke(ctx, 'M3 -99 L-21 -102', 2.2);
 };
 const HAIR_BACK: Record<string, string> = {
@@ -304,7 +318,8 @@ export const drawPegPart = (ctx: Ctx, part: Part, c: DrawContext): void => {
     case 'face':
       inHead(ctx, () => {
         drawFace(ctx, c);
-        if (c.def.glasses) drawGlasses(ctx);
+        const { glasses } = c.def;
+        if (glasses) drawGlasses(ctx, glasses === true ? 'round' : glasses);
       });
       return;
     case 'hairBack':

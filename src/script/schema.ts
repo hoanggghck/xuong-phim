@@ -35,7 +35,8 @@ export const characterSchema = z.object({
   hair: z.enum(HAIR_STYLES).default('short'),
   /** Body width (peg style). The head never changes size. */
   build: z.enum(BUILDS).default('regular'),
-  glasses: z.boolean().default(false),
+  /** true = round frames, or pick a frame shape. */
+  glasses: z.union([z.boolean(), z.enum(['round', 'square', 'oval'])]).default(false),
   outfit: z.enum(OUTFITS).default('plain'),
   expression: z.enum(EXPRESSIONS).default('neutral'),
   visible: z.boolean().default(true),
@@ -155,7 +156,12 @@ export const scriptSchema = z.object({
     })
     .prefault({}),
   ground: z
-    .object({ y: z.number().optional(), color: color.default('#8cc56b') })
+    .object({
+      y: z.number().optional(),
+      color: color.default('#8cc56b'),
+      /** Draw the horizon edge line. Turn off when the backdrop paints its own floor. */
+      line: z.boolean().default(true),
+    })
     .nullable()
     .prefault({}),
   backdrop: z.array(backdropShapeSchema).default([]),

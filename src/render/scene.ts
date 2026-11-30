@@ -199,10 +199,10 @@ export const drawFrame = (ctx: Ctx, scene: CompiledScene, frame: Frame) => {
     ctx.fillStyle = ground.color;
     ctx.fillRect(-width * 4, scene.ground, width * 9, height * 4);
     const ink = scene.style.ink;
-    if (ink) {
+    if (ground.line && ink) {
       ctx.fillStyle = ink.color;
       ctx.fillRect(-width * 4, scene.ground - ink.width / 2, width * 9, ink.width);
-    } else {
+    } else if (ground.line) {
       ctx.fillStyle = shade(ground.color, 0.18);
       ctx.fillRect(-width * 4, scene.ground, width * 9, 4);
     }
