@@ -6,7 +6,7 @@ TypeScript + `@napi-rs/canvas` (Skia) for drawing, bundled FFmpeg (`ffmpeg-stati
 ```bash
 pnpm install
 pnpm render examples/team.yaml                # five peg-doll friends walk in and introduce themselves
-pnpm example                                  # examples/hello.yaml -> out/hello.mp4
+pnpm example                                  # examples/team.yaml -> out/team.mp4
 pnpm preview examples/team.yaml               # live browser preview, reloads on save
 npx tsx src/cli.ts still my-scene.yaml -t 4.5 # one frame as PNG, for quick checks
 npx tsx src/cli.ts check my-scene.yaml        # validate + print duration

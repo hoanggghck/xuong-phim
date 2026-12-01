@@ -12,7 +12,7 @@
     "build": "tsc -p tsconfig.json",
     "render": "tsx src/cli.ts render",
     "preview": "tsx src/cli.ts preview",
-    "example": "tsx src/cli.ts render examples/hello.yaml -o out/hello.mp4"
+    "example": "tsx src/cli.ts render examples/team.yaml -o out/team.mp4"
   },
   "engines": {
     "node": ">=20"

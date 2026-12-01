@@ -18,15 +18,11 @@ Output goes to `out/` (ignored by git). Preview any script live in the browser w
 | `me-dat-di-xem-mat` | Mẹ dắt đi xem mắt (mai mối) | Story film | Voices + SFX + music | `examples/me-dat-di-xem-mat.yaml` |
 | `dung-nhu-hieu-om` | Đừng như Hiếu Ốm | Story film | Voices + SFX + music | `examples/dung-nhu-hieu-om.yaml` |
 | `nam-anh-em` | Năm anh em | Team intro film (mid-century cartoon) | Voice + score | `nam-anh-em/` |
-| `ep1-layered-architecture` | Episode 1: Layered Architecture | Explainer | Silent | `examples/ep1-layered-architecture.yaml` |
 | `hieu-sniper` | Vua Bắn Tỉa Hiếu | Short gag | Silent | `examples/hieu-sniper.yaml` |
 | `team` | The FE team walks in | Short | Silent | `examples/team.yaml` |
 | `leader-hieu` | Leader Hiếu (chicken pirate captain) | Character sheet | Silent | `examples/leader-hieu.yaml` |
 | `tu-tran-mvp` | Tú Trần, captain and MVP | Character sheet | Silent | `examples/tu-tran-mvp.yaml` |
 | `new-characters` | Boss tiger, skinny Hiếu, former leader snake | Character sheet | Silent | `examples/new-characters.yaml` |
-| `seating` | Seating plan (2 x 3 desk cluster) | Layout sheet | Silent | `examples/seating.yaml` |
-| `pixel-rpg` | 16-bit pixel RPG | Style demo | Silent | `examples/pixel-rpg.yaml` |
-| `hello` | Two friends meet in the park | Minimal demo | Silent | `examples/hello.yaml` |
 
 ## How to build
 
