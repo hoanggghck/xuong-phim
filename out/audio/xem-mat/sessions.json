@@ -1,0 +1,49 @@
+{
+  "flow_id": "56OUJsHmwOQqc9hYE5w6",
+  "voices": {
+    "male": "oDwTDN34TJi6YiaJ8uzb (Cuong - Southern Vietnamese Cinematic): Hoàng + narrator",
+    "female": "wNIlvivdKWrH2EYecesx (Trinh - Warm, Friendly, Southern Female): Vân",
+    "mom": "DJShP9L4XVIxayLbFzlo (Phương Hằng): both mothers"
+  },
+  "done": {
+    "n01": "downloaded"
+  },
+  "started": {
+    "n02": "dmamuNaohgrE1t7PpZMn",
+    "n03": "E355y6SkjA03Y70uZLnK",
+    "n04": "O1B7dUyODVxl74m85miD",
+    "n05": "AV9gxhZeYTF31s5mPk4h",
+    "n06": "MYtqdLKI1mLIqdqC1MBO",
+    "n07": "bIr2MeJ5a39L6QuOyrT5",
+    "n08": "seExZXdaiTGVLfDEY8yE"
+  },
+  "todo": {
+    "n09": ["male", "[teasing storyteller] Còn Vân… thì phải được mẹ hỗ trợ khởi động."],
+    "n10": ["male", "[warm storyteller] Lúc đó Vân chưa chắc về Hoàng."],
+    "n11": ["male", "[amused] Nhưng Vân rất chắc về… quãng đường đi làm."],
+    "n12": ["male", "[soft storyteller] Trưa hôm đó, Hoàng ngủ gật trên bàn…"],
+    "n13": ["male", "[dreamy, tender] …và mơ thấy hai đứa sẽ yêu nhau."],
+    "n14": ["male", "[warm, smiling] Và thế là… buổi hẹn hò đầu tiên bắt đầu."],
+    "h01": ["male", "[polite, cheerful] Dạ… chị làm ở đâu ạ?"],
+    "h02": ["male", "[friendly] Vân làm ở khu nào?"],
+    "h03": ["male", "[surprised, excited] Ơ, gần nhà em lắm, đi tầm 10 phút là tới!"],
+    "h04": ["male", "[muttering while typing] Chào Vân…"],
+    "h05": ["male", "[muttering, unsure] Chào Vân, mình là…"],
+    "h06": ["male", "[thinking to himself, hesitant] Mới gặp xong nhắn liền… sợ làm phiền. Để tối."],
+    "h07": ["male", "[sad, dejected] Con nhắn rồi mà không thấy trả lời."],
+    "a01": ["female", "[whispering to herself, judging] Nhuộm vàng chóe… trẻ trâu dữ vậy trời?"],
+    "a02": ["female", "[short, a bit cold] Quận 2."],
+    "a03": ["female", "[annoyed, sulky] Giờ này mới nhắn hả?"],
+    "a04": ["female", "[sleepy mumble] Ừm…"],
+    "a05": ["female", "[haughty] Hứ!"],
+    "m01": ["mom", "[calling out] Vân ơi, dậy đi con!"],
+    "m02": ["mom", "[annoyed, louder] VÂN! Dậy!"],
+    "m03": ["mom", "[shouting, furious] DẬY NGAY!!!"],
+    "m04": ["mom", "[excited chatter] Ôi chị ơi! Lâu quá mới gặp, chị khỏe không?"],
+    "m05": ["mom", "[cheerful, helpful] Gọi tên cho thoải mái đi con!"],
+    "m06": ["mom", "[curious, warm] Sao rồi con?"],
+    "m07": ["mom", "[determined] Để mẹ gọi!"],
+    "m08": ["mom", "[politely on the phone] Dạ… dạ… dạ chị…"]
+  },
+  "sfx_todo": ["s_ting", "s_pop", "s_scratch", "s_traffic", "s_honk", "s_birds", "s_notify", "s_ring", "s_typing", "s_ff", "s_tick", "s_snore", "s_scooter", "s_cafe", "s_chime", "s_clap", "s_boing", "s_rumble", "s_bubble", "m_main"]
+}

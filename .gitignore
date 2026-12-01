@@ -1,8 +1,11 @@
 node_modules/
 dist/
-out/
+out/*
+!out/audio/
+nam-anh-em/out/
 .playwright-mcp/
 
 # Rendered video / generated audio (large, reproducible)
 *.mp4
 *.wav
+!out/audio/**/*.wav
