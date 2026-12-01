@@ -1,0 +1,90 @@
+[
+ {
+  "t": 0.1,
+  "label": "hook: vib C6/9 + celesta"
+ },
+ {
+  "t": 1.5,
+  "label": "stamp LIVE (rim knock)"
+ },
+ {
+  "t": 4.0,
+  "label": "title: full combo"
+ },
+ {
+  "t": 9.0,
+  "label": "STEP 1 chord Cmaj7"
+ },
+ {
+  "t": 11.0,
+  "label": "step 1 action"
+ },
+ {
+  "t": 14.0,
+  "label": "STEP 2 chord Am9"
+ },
+ {
+  "t": 16.0,
+  "label": "step 2 action"
+ },
+ {
+  "t": 19.0,
+  "label": "STEP 3 chord Dm9"
+ },
+ {
+  "t": 21.0,
+  "label": "step 3 action"
+ },
+ {
+  "t": 24.0,
+  "label": "STEP 4 chord G13"
+ },
+ {
+  "t": 26.0,
+  "label": "step 4 action"
+ },
+ {
+  "t": 29.0,
+  "label": "STEP 5 chord Fmaj7"
+ },
+ {
+  "t": 31.5,
+  "label": "step 5 action"
+ },
+ {
+  "t": 31.5,
+  "label": "DEPLOY click: full band G7sus, crash"
+ },
+ {
+  "t": 34.0,
+  "label": "PAYOFF D6/9 (up a step), double feel"
+ },
+ {
+  "t": 34.5,
+  "label": "station 1 Dmaj7"
+ },
+ {
+  "t": 35.0,
+  "label": "station 2 Bm9"
+ },
+ {
+  "t": 35.5,
+  "label": "station 3 Em9"
+ },
+ {
+  "t": 36.0,
+  "label": "station 4 A13"
+ },
+ {
+  "t": 36.5,
+  "label": "station 5 D69"
+ },
+ {
+  "t": 38.4,
+  "label": "end: title stamp, flute closing phrase in D"
+ },
+ {
+  "t": 42.0,
+  "label": "final chord D6/9 (vib tremolo) + gliss"
+ }
+]

@@ -1,7 +1,9 @@
 import { getStyle, type CharacterStyle } from '../styles/index.js';
 import type { Clip } from '../clips/clip.js';
 import type { EasingName } from '../math.js';
-import type { CharacterDef, Expression, Script } from '../script/schema.js';
+import type { Ammo, CharacterDef, Expression, HakiKind, Script } from '../script/schema.js';
+
+export type Facing = 'left' | 'right' | 'away';
 
 export interface Vec {
   x: number;
@@ -43,13 +45,28 @@ export interface CompiledCharacter {
   ground: number;
   moves: MoveSegment[];
   layers: ClipLayer[];
-  facing: TimedValue<'left' | 'right'>[];
+  facing: TimedValue<Facing>[];
   expressions: TimedValue<Expression>[];
   speech: Speech[];
+  /** Haki aura windows. */
+  auras: { start: number; end: number; kind: HakiKind; drones: number }[];
   /** Opacity keyframes: [t, opacity]; interpolated linearly. */
   opacity: [number, number][];
   seed: number;
 }
+
+/** A slingshot shot: aiming from start to release, in the air until hit, then the impact burst. */
+export interface Shot {
+  shooter: string;
+  target: string;
+  ammo: Ammo;
+  start: number;
+  release: number;
+  hit: number;
+}
+
+/** How long the impact burst lasts after a shot hits. */
+export const IMPACT_TIME = 0.6;
 
 export interface CameraSegment {
   start: number;
@@ -68,6 +85,7 @@ export interface CompiledScene {
   ground: number;
   characters: CompiledCharacter[];
   camera: { initial: { x: number; y: number; zoom: number }; segments: CameraSegment[] };
+  shots: Shot[];
   /** Resolved timing of every action, in script order (for timelines and tooling). */
   spans: ActionSpan[];
 }
@@ -106,7 +124,7 @@ export const compile = (script: Script): CompiledScene => {
   const style = getStyle(script.video.style);
 
   const chars = new Map<string, CompiledCharacter>();
-  const state = new Map<string, { pos: Vec; facing: 'left' | 'right'; expression: Expression }>();
+  const state = new Map<string, { pos: Vec; facing: Facing; expression: Expression }>();
 
   script.characters.forEach((def, i) => {
     if (chars.has(def.id)) throw new Error(`Duplicate character id "${def.id}"`);
@@ -119,6 +137,7 @@ export const compile = (script: Script): CompiledScene => {
       facing: [{ t: 0, value: def.facing }],
       expressions: [{ t: 0, value: def.expression }],
       speech: [],
+      auras: [],
       opacity: [[0, def.visible ? 1 : 0]],
       seed: i * 7.31 + def.id.length,
     });
@@ -130,6 +149,7 @@ export const compile = (script: Script): CompiledScene => {
   const camSegments: CameraSegment[] = [];
 
   const spans: ActionSpan[] = [];
+  const shots: Shot[] = [];
   let prevStart = 0;
   let prevEnd = 0;
   let lastEnd = 0;
@@ -220,7 +240,7 @@ export const compile = (script: Script): CompiledScene => {
           break;
         }
         case 'turn': {
-          const value = action.facing ?? (s.facing === 'left' ? 'right' : 'left');
+          const value: Facing = action.facing ?? (s.facing === 'left' ? 'right' : 'left');
           end = start + TURN_TIME;
           if (value !== s.facing) {
             c.facing.push({ t: start, value });
@@ -247,6 +267,28 @@ export const compile = (script: Script): CompiledScene => {
           }
           break;
         }
+        case 'haki': {
+          end = start + action.duration;
+          c.auras.push({ start, end, kind: action.kind, drones: action.drones });
+          const clip = clips[{ conqueror: 'haki', observation: 'observe', armament: 'armament' }[action.kind]] ?? clips.gesture;
+          c.layers.push({ start, end, clip, fade: action.kind === 'observation' ? 0.5 : 0.2, phase: 'time' });
+          break;
+        }
+        case 'shoot': {
+          const target = chars.get(action.target);
+          const ts = state.get(action.target);
+          if (!target || !ts) throw new Error(`Action #${index + 1} (shoot): unknown target "${action.target}"`);
+          const release = start + action.aim;
+          const hit = release + action.flight;
+          end = hit + 0.35;
+          faceTowards(ts.pos.x, start);
+          shots.push({ shooter: action.char, target: action.target, ammo: action.ammo, start, release, hit });
+          // Draw and hold the aim until the release, then a short recoil back to rest.
+          c.layers.push({ start, end: release, clip: clips.aim ?? clips.gesture, fade: 0.001, phase: 'normalized' });
+          if (clips.recoil) c.layers.push({ start: release, end: release + clips.recoil.duration, clip: clips.recoil, fade: 0.001, phase: 'time' });
+          if (action.react) target.layers.push({ start: hit, end: hit + 0.7, clip: clips.startle, fade: 0.05, phase: 'time' });
+          break;
+        }
         case 'appear':
         case 'disappear': {
           end = start + action.duration;
@@ -268,7 +310,9 @@ export const compile = (script: Script): CompiledScene => {
       start,
       end,
       label:
-        action.do === 'say' ? `“${action.text}”` : action.do === 'expression' ? action.value : action.do,
+        action.do === 'shoot'
+          ? `shoot → ${action.target}`
+          : action.do === 'say' ? `“${action.text}”` : action.do === 'expression' ? action.value : action.do,
     });
 
     if (isWith(action.at)) prevEnd = Math.max(prevEnd, end);
@@ -295,6 +339,7 @@ export const compile = (script: Script): CompiledScene => {
     style,
     hold: script.video.hold ?? style.hold,
     camera: { initial: camInitial, segments: camSegments },
+    shots,
     spans,
   };
 };

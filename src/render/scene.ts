@@ -1,4 +1,8 @@
 import { platform, type Ctx, type Layer } from './platform.js';
+import { AFTERIMAGE_TINT, afterimageOffsets, drawAuraBack, drawAuraFront } from './aura.js';
+import { drawDialog, pixelate } from './pixel.js';
+import { drawShots } from './shots.js';
+import { wrapText } from './text.js';
 import type { CompiledScene } from '../engine/compile.js';
 import type { CharacterFrame, Frame } from '../engine/evaluate.js';
 import { clamp, easings, shade } from '../math.js';
@@ -29,7 +33,7 @@ const paint = (ctx: Ctx, shape: { fill: string; stroke?: string; lineWidth: numb
   ctx.fill();
 };
 
-const drawBackdropShape = (ctx: Ctx, s: BackdropShape) => {
+const drawBackdropShape = (ctx: Ctx, s: BackdropShape, time = 0) => {
   ctx.globalAlpha = s.opacity;
   ctx.beginPath();
   switch (s.type) {
@@ -60,6 +64,57 @@ const drawBackdropShape = (ctx: Ctx, s: BackdropShape) => {
         ctx.arc(s.x + dx * k, s.y + dy * k, r * k, 0, Math.PI * 2);
       }
       paint(ctx, { fill: s.fill, stroke: s.stroke ?? shade(s.fill, 0.35), lineWidth: s.stroke ? s.lineWidth : 2.5 });
+      break;
+    }
+    case 'bush': {
+      // Leafy mound sitting flat on the ground line; leaves shake while rustling.
+      const k = s.size;
+      const shaking = s.rustle?.some(([from, to]) => time >= from && time < to) ?? false;
+      const BLOBS = [[-58, -26, 30], [-30, -52, 36], [8, -64, 40], [44, -50, 35], [70, -26, 27], [0, -28, 46]] as const;
+      const sway = (i: number) => (shaking ? Math.sin(time * 38 + i * 1.7) * 3.2 * k : 0);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(s.x - 200 * k, s.y - 220 * k, 400 * k, 220 * k + 1);
+      ctx.clip();
+      ctx.beginPath();
+      BLOBS.forEach(([dx, dy, r], i) => {
+        const bx = s.x + dx * k + sway(i);
+        const by = s.y + dy * k + sway(i + 3) * 0.4;
+        ctx.moveTo(bx + r * k, by);
+        ctx.arc(bx, by, r * k, 0, Math.PI * 2);
+      });
+      paint(ctx, s);
+      // Leaf ticks (darker) and highlights (lighter) inside the mound.
+      ctx.lineCap = 'round';
+      ctx.lineWidth = 2.2;
+      ctx.strokeStyle = shade(s.fill, 0.3);
+      for (const [dx, dy] of [[-44, -30], [-18, -50], [20, -58], [50, -34], [-6, -22], [30, -20], [-36, -12]] as const) {
+        const lx = s.x + dx * k + sway(dx);
+        const ly = s.y + dy * k;
+        ctx.beginPath();
+        ctx.moveTo(lx - 5 * k, ly - 4 * k);
+        ctx.quadraticCurveTo(lx, ly + 2 * k, lx + 5 * k, ly - 4 * k);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = shade(s.fill, -0.35);
+      ctx.lineWidth = 3;
+      for (const [dx, dy, r] of [[-30, -52, 36], [8, -64, 40], [44, -50, 35]] as const) {
+        const bx = s.x + dx * k + sway(dx);
+        ctx.beginPath();
+        ctx.arc(bx, s.y + dy * k, r * k * 0.7, Math.PI * 1.15, Math.PI * 1.45);
+        ctx.stroke();
+      }
+      ctx.restore();
+      if (shaking) {
+        // A few leaves flicking off the top.
+        ctx.fillStyle = s.fill;
+        for (let i = 0; i < 3; i++) {
+          const ph = (time * 2.2 + i * 0.33) % 1;
+          ctx.beginPath();
+          ctx.ellipse(s.x + (i - 1) * 40 * k + ph * 20 * k, s.y - (100 + ph * 40) * k, 5 * k, 2.6 * k, ph * 6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
       break;
     }
     case 'cloud': {
@@ -105,22 +160,6 @@ const drawShadow = (ctx: Ctx, cf: CharacterFrame, cam: Mat) => {
   ctx.ellipse(x, y + 2, 34 * scale * k, 7 * scale * k, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.globalAlpha = 1;
-};
-
-const wrapText = (ctx: Ctx, text: string, maxWidth: number): string[] => {
-  const lines: string[] = [];
-  for (const paragraph of text.split('\n')) {
-    let line = '';
-    for (const word of paragraph.split(/\s+/)) {
-      const next = line ? `${line} ${word}` : word;
-      if (line && ctx.measureText(next).width > maxWidth) {
-        lines.push(line);
-        line = word;
-      } else line = next;
-    }
-    lines.push(line);
-  }
-  return lines;
 };
 
 const drawBubble = (ctx: Ctx, scene: CompiledScene, cf: CharacterFrame, cam: Mat) => {
@@ -178,8 +217,59 @@ const drawBubble = (ctx: Ctx, scene: CompiledScene, cf: CharacterFrame, cam: Mat
 };
 
 let layerCanvas: Layer | undefined;
+let ghostCanvas: Layer | undefined;
+
+/** Observation haki: cyan ghosts of the character at the positions it foresees. */
+const drawAfterimages = (ctx: Ctx, scene: CompiledScene, cf: CharacterFrame, cam: Mat) => {
+  const ghosts = afterimageOffsets(cf);
+  if (!ghosts.length) return;
+  const { width, height } = scene.script.video;
+  if (!ghostCanvas || ghostCanvas.width !== width || ghostCanvas.height !== height) ghostCanvas = platform().createLayer(width, height);
+  const gctx = ghostCanvas.getContext('2d') as Ctx;
+  gctx.setTransform(1, 0, 0, 1, 0, 0);
+  gctx.globalCompositeOperation = 'source-over';
+  gctx.clearRect(0, 0, width, height);
+  drawCharacter(gctx, scene, cf, cam);
+  // Tint the whole silhouette.
+  gctx.setTransform(1, 0, 0, 1, 0, 0);
+  gctx.globalCompositeOperation = 'source-atop';
+  gctx.fillStyle = AFTERIMAGE_TINT;
+  gctx.fillRect(0, 0, width, height);
+  gctx.globalCompositeOperation = 'source-over';
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  for (const g of ghosts) {
+    ctx.globalAlpha = g.alpha * cf.opacity;
+    ctx.drawImage(ghostCanvas as CanvasImageSource, g.dx * cam[0], 0);
+  }
+  ctx.globalAlpha = 1;
+};
+
+let worldCanvas: Layer | undefined;
 
 export const drawFrame = (ctx: Ctx, scene: CompiledScene, frame: Frame) => {
+  const { width, height } = scene.script.video;
+  const cam = cameraMatrix(frame, width, height);
+  const ordered = frame.characters.filter((cf) => cf.opacity > 0).sort((a, b) => a.shadow.y - b.shadow.y);
+  const px = scene.script.video.pixel ?? scene.style.pixel?.size;
+  if (!px) {
+    drawWorld(ctx, scene, frame, cam);
+    for (const cf of ordered) drawBubble(ctx, scene, cf, cam);
+    return;
+  }
+  // Pixel art: draw the world at full size, resample it onto the coarse grid, blow it
+  // back up with hard edges, then put the dialog windows on top at full resolution.
+  if (!worldCanvas || worldCanvas.width !== width || worldCanvas.height !== height) worldCanvas = platform().createLayer(width, height);
+  const wctx = worldCanvas.getContext('2d') as Ctx;
+  drawWorld(wctx, scene, frame, cam);
+  const low = pixelate(wctx, width, height, px);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(low as CanvasImageSource, 0, 0, low.width * px, low.height * px);
+  ctx.imageSmoothingEnabled = true;
+  for (const cf of ordered) drawDialog(ctx, cf, cam, width, px);
+};
+
+const drawWorld = (ctx: Ctx, scene: CompiledScene, frame: Frame, cam: Mat) => {
   const { width, height, background } = scene.script.video;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   if (typeof background === 'string') ctx.fillStyle = background;
@@ -191,7 +281,6 @@ export const drawFrame = (ctx: Ctx, scene: CompiledScene, frame: Frame) => {
   }
   ctx.fillRect(0, 0, width, height);
 
-  const cam = cameraMatrix(frame, width, height);
   setMatrix(ctx, cam);
 
   const ground = scene.script.ground;
@@ -208,18 +297,38 @@ export const drawFrame = (ctx: Ctx, scene: CompiledScene, frame: Frame) => {
     }
   }
   const ink = scene.style.ink;
-  for (const shape of scene.script.backdrop) {
+  const drawShape = (shape: BackdropShape) => {
+    if (shape.when && !shape.when.some(([from, to]) => frame.time >= from && frame.time < to)) return;
     // Inked styles outline backdrop shapes too, unless the script sets a stroke.
     const inked = ink && !shape.stroke && shape.type !== 'text' ? { ...shape, stroke: ink.color, lineWidth: ink.width } : shape;
-    drawBackdropShape(ctx, inked);
-  }
+    setMatrix(ctx, cam);
+    drawBackdropShape(ctx, inked, frame.time);
+  };
+  // Shapes without depth are the backdrop; shapes with depth are props that sort
+  // with the characters (by feet y), so a table can sit between two rows of people.
+  for (const shape of scene.script.backdrop) if (shape.depth === undefined) drawShape(shape);
 
-  const ordered = [...frame.characters].sort((a, b) => a.shadow.y - b.shadow.y);
-  for (const cf of ordered) {
+  type Item = { depth: number; order: number } & ({ cf: CharacterFrame } | { shape: BackdropShape });
+  const items: Item[] = [
+    ...frame.characters.map((cf, order) => ({ depth: cf.shadow.y, order, cf })),
+    ...scene.script.backdrop
+      .filter((s) => s.depth !== undefined)
+      .map((shape, order) => ({ depth: shape.depth!, order: 1000 + order, shape })),
+  ].sort((a, b) => a.depth - b.depth || a.order - b.order);
+
+  for (const item of items) {
+    if ('shape' in item) {
+      drawShape(item.shape);
+      continue;
+    }
+    const { cf } = item;
     if (cf.opacity <= 0) continue;
     drawShadow(ctx, cf, cam);
+    drawAuraBack(ctx, cf, cam);
+    drawAfterimages(ctx, scene, cf, cam);
     if (cf.opacity >= 1) {
       drawCharacter(ctx, scene, cf, cam);
+      drawAuraFront(ctx, cf, cam);
       continue;
     }
     // Draw on a separate layer so overlapping parts fade as one.
@@ -233,6 +342,7 @@ export const drawFrame = (ctx: Ctx, scene: CompiledScene, frame: Frame) => {
     ctx.globalAlpha = cf.opacity;
     ctx.drawImage(layerCanvas as CanvasImageSource, 0, 0);
     ctx.globalAlpha = 1;
+    drawAuraFront(ctx, cf, cam);
   }
-  for (const cf of ordered) if (cf.opacity > 0) drawBubble(ctx, scene, cf, cam);
+  drawShots(ctx, frame, cam);
 };

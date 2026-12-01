@@ -1,0 +1,34 @@
+# Character sheet: the boss (tiger), skinny Hiếu (tall mouse) and the former leader (snake).
+video: { width: 1080, height: 720, fps: 30, style: peg, background: "#f4ecdc" }
+ground: { y: 620, color: "#dcc3a0", line: false }
+characters:
+  # Sếp: a fierce tiger in a black suit
+  - id: sep
+    x: 230
+    scale: 2.2
+    species: tiger
+    build: round
+    hair: bald
+    outfit: suit
+    expression: fierce
+    colors: { skin: "#f08a2c", shirt: "#23262d", pants: "#15171c" }
+  # Hiếu ốm: tall skinny mouse
+  - id: hieu_om
+    x: 540
+    scale: 2.2
+    species: mouse
+    build: tall
+    hair: bald
+    outfit: hoodie
+    colors: { skin: "#aeaab0", shirt: "#4a7bd0", pants: "#2f3b52" }
+  # Leader cũ: skinny snake
+  - id: leader_cu
+    x: 850
+    scale: 2.2
+    species: snake
+    build: slim
+    hair: bald
+    outfit: jacket
+    colors: { skin: "#7fb35a", accent: "#4d7a35", shirt: "#6b5b8a", pants: "#3a3150" }
+actions:
+  - { char: sep, do: expression, value: fierce, at: 0 }

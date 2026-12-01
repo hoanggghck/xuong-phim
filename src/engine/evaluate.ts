@@ -2,8 +2,8 @@ import { blendPose, sampleClip, addPose } from '../clips/clip.js';
 import { clamp, easings, hashRandom, lerp } from '../math.js';
 import { compose, multiply, solve, type Mat, type PlacedPart } from '../rig/skeleton.js';
 import type { Pose } from '../rig/types.js';
-import type { Expression } from '../script/schema.js';
-import { TIMING, type CompiledCharacter, type CompiledScene, type MoveSegment, type TimedValue, type Vec } from './compile.js';
+import type { Ammo, Expression, HakiKind } from '../script/schema.js';
+import { IMPACT_TIME, TIMING, type CompiledCharacter, type CompiledScene, type MoveSegment, type TimedValue, type Vec } from './compile.js';
 
 export interface FaceState {
   expression: Expression;
@@ -11,6 +11,24 @@ export interface FaceState {
   blink: number;
   /** 0 = closed, 1 = wide open. */
   mouthOpen: number;
+  /** Seen from behind: no face, hair covers the head. */
+  back: boolean;
+  /** Armament haki coating on the hands: 0 = none, 1 = fully hardened. */
+  armed: number;
+  /** Slingshot band: 0 = slack, 1 = fully drawn; > 0 also means a shot is loaded. */
+  aim: number;
+}
+
+/** A shot in the air (progress < 1) or bursting on the target (impact >= 0). */
+export interface ShotFrame {
+  ammo: Ammo;
+  from: Vec;
+  to: Vec;
+  /** Flight progress 0..1. */
+  progress: number;
+  /** Seconds since the hit, or -1 while still flying. */
+  impact: number;
+  scale: number;
 }
 
 export interface CharacterFrame {
@@ -23,12 +41,15 @@ export interface CharacterFrame {
   /** Ground contact point and how high the body is lifted off it (px). */
   shadow: { x: number; y: number; lift: number; scale: number };
   speech?: { text: string; progress: number; age: number; remaining: number };
+  /** Active haki aura: seconds since it started and until it ends. */
+  aura?: { kind: HakiKind; drones: number; age: number; remaining: number };
 }
 
 export interface Frame {
   time: number;
   camera: { x: number; y: number; zoom: number };
   characters: CharacterFrame[];
+  shots: ShotFrame[];
 }
 
 const lastBefore = <T>(events: TimedValue<T>[], t: number): TimedValue<T> | undefined => {
@@ -53,15 +74,29 @@ const positionAt = (c: CompiledCharacter, t: number): Vec => {
   return pos;
 };
 
-/** Horizontal scale in [-1, 1]; animates through zero when the character turns. */
-const facingScale = (c: CompiledCharacter, t: number): number => {
+/** Last left/right facing at or before event index i (facing away keeps the previous side). */
+const sideAt = (c: CompiledCharacter, i: number): 1 | -1 => {
+  for (let k = i; k >= 0; k--) {
+    const v = c.facing[k].value;
+    if (v !== 'away') return v === 'right' ? 1 : -1;
+  }
+  return 1;
+};
+
+/**
+ * Horizontal scale in [-1, 1] (animates through zero on a left/right turn) and
+ * whether the character currently shows its back.
+ */
+const facingAt = (c: CompiledCharacter, t: number): { scale: number; back: boolean } => {
   const current = lastBefore(c.facing, t)!;
-  const target = current.value === 'right' ? 1 : -1;
   const idx = c.facing.indexOf(current);
-  if (idx === 0) return target;
+  const target = sideAt(c, idx);
+  if (current.value === 'away') return { scale: target, back: true };
+  if (idx === 0) return { scale: target, back: false };
+  const before = sideAt(c, idx - 1);
   const u = (t - current.t) / TIMING.TURN_TIME;
-  if (u >= 1) return target;
-  return lerp(-target, target, easings.easeInOut(u));
+  if (before === target || u >= 1) return { scale: target, back: false };
+  return { scale: lerp(before, target, easings.easeInOut(u)), back: false };
 };
 
 const opacityAt = (c: CompiledCharacter, t: number): number => {
@@ -107,6 +142,30 @@ const mouthAt = (c: CompiledCharacter, t: number): { open: number; speech?: Char
   return { open: 0 };
 };
 
+const auraAt = (c: CompiledCharacter, t: number): CharacterFrame['aura'] => {
+  const a = c.auras.find((w) => t >= w.start && t < w.end);
+  return a && { kind: a.kind, drones: a.drones, age: t - a.start, remaining: a.end - t };
+};
+
+const armedAt = (c: CompiledCharacter, t: number): number => {
+  const a = c.auras.find((w) => w.kind === 'armament' && t >= w.start && t < w.end);
+  return a ? clamp((t - a.start) / 0.4, 0, 1) * clamp((a.end - t) / 0.3, 0, 1) : 0;
+};
+
+/** Band pull while aiming: rises once the slingshot is up (first 30% of the aim), held until the release. */
+const aimAt = (scene: CompiledScene, c: CompiledCharacter, t: number): number => {
+  const s = scene.shots.find((w) => w.shooter === c.def.id && t >= w.start && t < w.release);
+  if (!s) return 0;
+  const u = (t - s.start) / (s.release - s.start);
+  return easings.easeOut(clamp((u - 0.3) / 0.55, 0, 1)) || 0.001;
+};
+
+/** Point in a bone's local frame, mapped to scene space. */
+const bonePoint = (cf: CharacterFrame, bone: string, x: number, y: number): Vec | undefined => {
+  const m = cf.parts.find((p) => p.bone === bone)?.matrix;
+  return m && { x: m[0] * x + m[2] * y + m[4], y: m[1] * x + m[3] * y + m[5] };
+};
+
 const layerPose = (pose: Pose, c: CompiledCharacter, t: number): Pose => {
   let out = pose;
   for (const layer of c.layers) {
@@ -143,7 +202,8 @@ export const evaluate = (scene: CompiledScene, time: number): Frame => {
 
   const characters: CharacterFrame[] = scene.characters.map((c) => {
     const pos = positionAt(c, t);
-    const flip = facingScale(c, t);
+    const facing = facingAt(c, t);
+    const flip = facing.scale;
     const scale = c.def.scale;
 
     let pose: Pose = sampleClip(idle, t / idle.duration + c.seed);
@@ -164,10 +224,11 @@ export const evaluate = (scene: CompiledScene, time: number): Frame => {
       character: c,
       parts,
       opacity: opacityAt(c, time),
-      face: { expression: lastBefore(c.expressions, t)!.value, blink: blinkAt(c, t), mouthOpen: mouthAt(c, t).open },
+      face: { expression: lastBefore(c.expressions, t)!.value, blink: blinkAt(c, t), mouthOpen: mouthAt(c, t).open, back: facing.back, armed: armedAt(c, t), aim: aimAt(scene, c, t) },
       bubbleAnchor: { x: anchor[4], y: anchor[5] },
       shadow: { x: pos.x, y: pos.y, lift: -(pose.root?.y ?? 0) * scale, scale },
       speech: mouth.speech,
+      aura: auraAt(c, time),
     };
   });
 
@@ -182,5 +243,18 @@ export const evaluate = (scene: CompiledScene, time: number): Frame => {
     };
   }
 
-  return { time, camera, characters };
+  const byId = new Map(characters.map((cf) => [cf.character.def.id, cf]));
+  const shots: ShotFrame[] = [];
+  for (const s of scene.shots) {
+    if (time < s.release || time >= s.hit + IMPACT_TIME) continue;
+    const shooter = byId.get(s.shooter)!;
+    const target = byId.get(s.target)!;
+    // From the slingshot fork to the middle of the target's face (head centre in the peg rig).
+    const from = bonePoint(shooter, 'handF', 0, -22) ?? shooter.bubbleAnchor;
+    const to = bonePoint(target, 'head', 2, -34) ?? target.bubbleAnchor;
+    const progress = clamp((time - s.release) / (s.hit - s.release), 0, 1);
+    shots.push({ ammo: s.ammo, from, to, progress, impact: time >= s.hit ? time - s.hit : -1, scale: shooter.character.def.scale });
+  }
+
+  return { time, camera, characters, shots };
 };

@@ -89,6 +89,7 @@ const drawFace = (ctx: Ctx, r: number, skin: string, face: FaceState) => {
     scared: [-4, 2],
     thinking: [0, 0],
     wink: [-1, -1],
+    fierce: [5, -4],
   };
   const [inner, outer] = brows[ex];
   ctx.strokeStyle = ink;

@@ -4,7 +4,7 @@ import type { Ctx } from '../render/platform.js';
 import type { Part, Pose, RigDef } from '../rig/types.js';
 import type { CharacterDef } from '../script/schema.js';
 
-export const STYLE_NAMES = ['peg', 'classic'] as const;
+export const STYLE_NAMES = ['peg', 'classic', 'pixel'] as const;
 export type StyleName = (typeof STYLE_NAMES)[number];
 
 /** What a style's drawer gets to know about the character being drawn. */
@@ -38,6 +38,11 @@ export interface CharacterStyle {
   };
   /** Outline used for the ground line and backdrop shapes that have no stroke of their own. */
   ink?: { color: string; width: number };
+  /**
+   * Pixel-art rendering: the world is drawn, then resampled onto a grid of `size`-px
+   * cells in 15-bit colour; speech is shown in RPG dialog windows at full resolution.
+   */
+  pixel?: { size: number };
   drawPart(ctx: Ctx, part: Part, char: DrawContext): void;
   /** Per-character additive pose (e.g. hand spacing for the body build). */
   basePose?(def: CharacterDef): Pose;

@@ -1,0 +1,37 @@
+# Character sheet: Tú Trần, the captain and team MVP (an ox with a pilot cap), who can use observation haki.
+# Same ox and pilot cap as Tú in team.yaml, in a leather bomber jacket and aviator shades.
+video: { width: 1080, height: 720, fps: 30, style: peg, background: { top: "#14243a", bottom: "#2f4b6e" } }
+ground: { y: 620, color: "#22344d", line: false }
+backdrop:
+  - { type: text, x: 540, y: 70, text: "TÚ TRẦN · MVP", size: 44, fill: "#e9f8ff", stroke: "#262626", lineWidth: 3 }
+  # Gold MVP trophy on a stand.
+  - { type: rect, x: 830, y: 520, w: 90, h: 100, r: 6, fill: "#3b5274" }
+  - { type: rect, x: 860, y: 490, w: 30, h: 30, r: 3, fill: "#c99a2e" }
+  - { type: polygon, points: [[845, 420], [905, 420], [895, 470], [875, 490], [855, 470]], fill: "#f2c14e" }
+  - { type: text, x: 875, y: 570, text: "MVP", size: 26, fill: "#f2c14e" }
+characters:
+  - id: tu
+    x: 480
+    scale: 2.4
+    species: ox
+    build: round
+    hair: bald
+    hat: pilot
+    glasses: sun
+    outfit: aviator
+    print: "MVP"
+    colors: { skin: "#b8a690", shirt: "#6b3f24", pants: "#3a2416" }
+actions:
+  - { char: tu, do: say, text: "Cơ trưởng Tú, MVP của team!", gesture: true, at: 0.4 }
+  - { char: tu, do: expression, value: thinking, at: "+0.2" }
+  - { char: tu, do: haki, kind: observation, duration: 4.5 }
+  - { do: camera, to: { zoom: 1.15, y: 400 }, duration: 0.8, at: "with" }
+  - { char: tu, do: expression, value: fierce, at: "with+0.6" }
+  - { char: tu, do: say, text: "Haki quan sát... bug chưa xảy ra mình đã thấy rồi.", at: "with+1" }
+  - { do: camera, to: { zoom: 1, y: 360 }, duration: 0.6 }
+  # Armament haki: a swarm of AI drones launches from the fist and orbits Tú.
+  - { char: tu, do: haki, kind: armament, drones: 6, duration: 4.5, at: "+0.2" }
+  - { char: tu, do: expression, value: fierce, at: "with" }
+  - { char: tu, do: say, text: "Haki vũ trang: AI hộ thể!", at: "with+0.7" }
+  - { char: tu, do: expression, value: wink, at: "+0.3" }
+  - { char: tu, do: cheer, duration: 1.5, at: "with" }

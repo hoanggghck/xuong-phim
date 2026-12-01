@@ -1,0 +1,44 @@
+[
+ {
+  "id": "hook",
+  "text": "Một tính năng mới vừa lên sóng."
+ },
+ {
+  "id": "title",
+  "text": "Năm anh em. Năm bước. Một tính năng."
+ },
+ {
+  "id": "step0",
+  "text": "Bước một. Tú chốt kế hoạch.",
+  "asr": "Bước 1. Tụ chốt kế hoạch."
+ },
+ {
+  "id": "step1",
+  "text": "Bước hai. Hoàng dựng giao diện.",
+  "asr": "Bước 2. Hoàn dựng giáo diễn."
+ },
+ {
+  "id": "step2",
+  "text": "Bước ba. Đức nối API.",
+  "say": "Bước ba. Đức nối Ây Pi Ai.",
+  "asr": "Bước 3. Đức nối API"
+ },
+ {
+  "id": "step3",
+  "text": "Bước bốn. Hiếu review từng dòng.",
+  "asr": "Bước 4. Hiểu review từng dòng."
+ },
+ {
+  "id": "step4",
+  "text": "Bước năm. Tài bấm deploy.",
+  "asr": "Bước 5. Tài bấm đếp loi."
+ },
+ {
+  "id": "payoff",
+  "text": "Không ai làm một mình."
+ },
+ {
+  "id": "end",
+  "text": "Năm anh em. Một đội."
+ }
+]

@@ -1,4 +1,4 @@
-# Five colleagues walk into the office one after another, line up and introduce themselves.
+# The FE team (a pig, an ox, two mice and a cat) walk into the office one after another, line up and introduce themselves.
 video:
   width: 1280
   height: 720
@@ -86,48 +86,55 @@ backdrop:
   - { type: polygon, points: [[1220, 430], [1260, 430], [1255, 470], [1225, 470]], fill: "#c8643b" }
 
 characters:
-  # Hoàng: lightly tanned skin, a bit round, short hair, square glasses, off-white tee
+  # FE team poster animals, hoodies in each member's own colour.
+  # Hoàng: pink pig, round glasses
   - id: hoang
     x: -120
     scale: 1.6
+    species: pig
     build: round
-    glasses: square
-    hair: short
-    outfit: plain
-    colors: { skin: "#cf9468", hair: "#1f1a17", shirt: "#e6e6e1", pants: "#4a4f5a" }
-  # Tú: fair, a bit round, short hair
+    hair: bald
+    glasses: round
+    outfit: hoodie
+    colors: { skin: "#f7b8c4", shirt: "#e6e6e1", pants: "#4a4f5a" }
+  # Tú Trần: the captain, an ox with a pilot cap
   - id: tu
     x: -120
     scale: 1.6
+    species: ox
     build: round
-    hair: short
-    outfit: plain
-    colors: { skin: "#ffe6d2", hair: "#2a211c", shirt: "#f2994a", pants: "#4a3a2c" }
-  # Đức: slim, fair
+    hair: bald
+    hat: pilot
+    outfit: hoodie
+    colors: { skin: "#b8a690", shirt: "#f2994a", pants: "#4a3a2c" }
+  # Đức: grey mouse
   - id: duc
     x: -120
     scale: 1.6
+    species: mouse
     build: slim
-    hair: short
-    outfit: belted
-    colors: { skin: "#ffeadb", hair: "#1e1e1e", shirt: "#4fb286", pants: "#2f4f43" }
-  # Hiếu: fair, a bit round, oval glasses
+    hair: bald
+    outfit: hoodie
+    colors: { skin: "#9ea4ad", shirt: "#4fb286", pants: "#2f4f43" }
+  # Hiếu Trần: the fat mouse in a suit, oval glasses
   - id: hieu
     x: -120
     scale: 1.6
-    build: round
+    species: mouse
+    build: chubby
+    hair: bald
     glasses: oval
-    hair: side
-    outfit: plain
-    colors: { skin: "#ffe2cb", hair: "#3a2a20", shirt: "#9b6bd6", pants: "#3a3150" }
-  # Tài: medium skin tone, slim
+    outfit: suit
+    colors: { skin: "#aeaab0", shirt: "#2f3a4a", pants: "#1f2630" }
+  # Tài: calico cat in a brown hoodie
   - id: tai
     x: -120
     scale: 1.6
+    species: cat
     build: slim
-    hair: side
-    outfit: belted
-    colors: { skin: "#e6b089", hair: "#241b16", shirt: "#e0504a", pants: "#333333" }
+    hair: bald
+    outfit: hoodie
+    colors: { skin: "#fff3e3", shirt: "#9c6b45", pants: "#4a3a2c", accent: "#f2a54a" }
 
 actions:
   # Walk in one after another; the first one goes furthest so the line fills up.
@@ -142,7 +149,7 @@ actions:
   - { char: hoang, do: wave, duration: 1.6, at: "with" }
   - { char: hoang, do: expression, value: happy, at: "with" }
 
-  - { char: tu, do: say, text: "Tú đây!" }
+  - { char: tu, do: say, text: "Tú đây, cơ trưởng!" }
   - { char: tu, do: nod, duration: 1.5, at: "with" }
   - { char: tu, do: expression, value: happy, at: "with" }
 
@@ -150,7 +157,7 @@ actions:
   - { char: duc, do: gesture, duration: 1.6, at: "with" }
   - { char: duc, do: expression, value: wink, duration: 1.4, at: "with" }
 
-  - { char: hieu, do: say, text: "Hiếu, rất vui được gặp!" }
+  - { char: hieu, do: say, text: "Hiếu Trần, rất vui được gặp!" }
   - { char: hieu, do: think, duration: 2, at: "with" }
   - { char: hieu, do: expression, value: thinking, duration: 2, at: "with" }
 

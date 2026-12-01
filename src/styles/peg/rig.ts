@@ -8,6 +8,8 @@ import type { RigDef } from '../../rig/types.js';
 export const D = 60;
 export const BODY_H = 1.1 * D; // 66
 export const BODY_W = 0.8 * D; // 48
+/** Extra body height of the "tall" build: the head rides this much higher. */
+export const TALL_LIFT = 30;
 export const INK = '#262626';
 export const LINE = 0.045 * D; // 2.7
 export const HAND_R = 8;
@@ -60,7 +62,10 @@ export const pegRig: RigDef = {
       x: HAND_F_REST.x,
       y: HAND_F_REST.y,
       rotation: 0,
-      parts: [{ shape: custom('hand'), fill: 'skin', z: 7 }],
+      parts: [
+        { shape: custom('hand'), fill: 'skin', z: 7 },
+        { shape: custom('prop'), fill: 'skin', z: 8 },
+      ],
     },
   ],
 };

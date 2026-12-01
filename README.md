@@ -21,6 +21,9 @@ npx tsx src/cli.ts frames my-scene.yaml --every 5
 |-------|------|--------|
 | `peg` (default) | round head, tube body, thick ink outline; no neck, legs or arms — round hands float beside the body; 3/4 view facing right; no mouth unless talking or at an emotional peak | smooth; walking = bob + lean + slide |
 | `classic` | jointed humanoid with arms and legs, soft outlines | smooth |
+| `pixel` | 16-bit RPG sprite: the peg doll on two stubby legs, drawn on a 4 px grid in 15-bit colour; speech shows in blue RPG dialog windows with a name tab and a blinking cursor | on twos (12 poses/s at 24 fps); feet step when walking |
+
+`video.pixel` sets the art-pixel size for the pixel style (default 4; 5–6 is chunkier). The world is drawn at full size, then each cell takes its most common colour (dark ink wins when it covers a quarter of the cell, so outlines survive), so edges stay hard. See `examples/pixel-rpg.yaml`.
 
 `video.hold` holds each pose for N frames (2 = "on twos", Animate-style choppy timing); default 1 = smooth.
 
@@ -50,12 +53,19 @@ characters:
     x: -120                                # feet position; y defaults to the ground
     scale: 1.6
     facing: right                          # left | right
-    build: round                           # slim | regular | round (body width; the head never changes)
-    glasses: square                        # false | true (round) | round | square | oval
-    hair: buzz                             # short | long | spiky | bun | buzz | side | bald
-    outfit: jacket                         # plain | jacket | belted | dress
+    build: round                           # slim | regular | round | chubby | tall (body shape; the head never changes)
+    glasses: square                        # false | true (round) | round | square | oval | sun
+    hair: buzz                             # short | long | spiky | bun | buzz | side | tuft | curly | bald
+    outfit: jacket                         # plain | jacket | belted | dress | hoodie | suit | pirate | aviator | overalls | plaid (checked shirt)
+    print: "FE\n</>"                       # hoodie chest print
+    species: human                         # human | pig | ox | mouse | cat | tiger | snake | chicken (peg: ears/comb, snout/beak)
+    nose: normal                           # normal | long (peg: long straight nose)
+    hat: none                              # none | cap (worn backwards) | pilot | headband | pirate (tricorn) | goggles
+    headphones: false
+    holding: none                          # none | laptop | bag | boba | slingshot (front hand)
     expression: neutral
     colors: { skin: "#b9784f", hair: "#1f1a17", shirt: "#3d6fb6", pants: "#2b2f3a" }
+    # also: hat (hat/headband/headphones), accent (cat patches), prop (laptop/bag logo)
 actions:
   - { char: hoang, do: walk, to: 1040 }
   - { char: hoang, do: say, text: "Mình là Hoàng!", at: "with" }
@@ -83,16 +93,20 @@ Movement actions of one character are applied in list order.
 | `move`        | `to {x?, y?}`, `duration`, `easing`                  | slide without walking |
 | `jump`        | `duration` (1.1), `to?` (landing x)                  | |
 | `wave` `nod` `shakeHead` `cheer` `think` `gesture` `sit` `tremble` `startle` | `duration` (2) | blended over the base pose; `startle` plays once |
-| `turn`        | `facing?`                                            | flips when omitted |
-| `expression`  | `value`, `duration?` (reverts after)                 | neutral, happy, sad, angry, surprised, scared, thinking, wink |
+| `turn`        | `facing?` (`left`, `right`, `away`)                  | flips when omitted; `away` shows the back (peg) |
+| `expression`  | `value`, `duration?` (reverts after)                 | neutral, happy, sad, angry, surprised, scared, thinking, wink, fierce |
 | `say`         | `text`, `duration?`, `gesture?`                      | speech bubble + mouth flap; duration from text length |
+| `haki`        | `kind` (`conqueror` \| `observation` \| `armament`), `duration` (2.5) | peg. conqueror: power stance, black-violet flames, red lightning, shockwave ring (`examples/leader-hieu.yaml`). observation: hover, glowing eyes, cyan sense ripples, afterimages. armament (`drones`, default 5): hands harden to glossy black, a swarm of AI drones coated in haki orbits the body and links to the fist (both in `examples/tu-tran-mvp.yaml`) |
+| `shoot`       | `target` (character id), `ammo` (`pellet` | `fire`), `aim` (0.9), `flight` (0.45), `react` (true) | peg, with `holding: slingshot`: draw and aim, release, the shot arcs to the target's face and bursts ("BỐP!" / "BÙM!"); the target flinches unless `react: false`. Ends 0.35 s after the hit (`examples/hieu-sniper.yaml`) |
 | `appear`, `disappear` | `duration` (0.4)                             | fade |
 | `wait`        | `duration`                                           | spacer |
 | `camera`      | `to {x?, y?, zoom?}`, `duration`, `easing` (no `char`) | pan / zoom |
 
 Peg expressions carry symbols: angry = red vein mark, sad = tear, scared = purple gloom lines + sweat drop.
 Easing: `linear`, `easeIn`, `easeOut`, `easeInOut`, `backOut`, `bounceOut`.
-Backdrop shapes: `rect`, `circle`, `ellipse`, `polygon`, `tree`, `cloud`, `text`. Inked styles outline them unless a `stroke` is given.
+Backdrop shapes: `rect`, `circle`, `ellipse`, `polygon`, `tree`, `cloud`, `bush` (`size`, `rustle: [[start, end], ...]` shakes the leaves), `text`. Inked styles outline them unless a `stroke` is given.
+Give a shape `depth` (a feet-line y) to make it a prop that sorts with the characters — e.g. a table at `depth: 470` hides the lower bodies of people seated behind it (feet at 467) but is hidden by people in front (feet at 677). See `examples/seating.yaml`.
+Give a shape `when: [[start, end], ...]` (seconds) to draw it only inside those windows — e.g. a code screen laid over a movie screen while someone Alt+Tabs.
 
 ## Library use
 

@@ -1,0 +1,29 @@
+# Character sheet: Leader Hiếu, a chicken pirate captain who can release haki.
+video: { width: 1080, height: 720, fps: 30, style: peg, background: { top: "#2c3e57", bottom: "#d9b98a" } }
+ground: { y: 620, color: "#b98d5a", line: false }
+backdrop:
+  # Ship deck planks and a mast behind the captain.
+  - { type: rect, x: -20, y: 620, w: 1120, h: 120, fill: "#8a5a34" }
+  - { type: rect, x: 820, y: 120, w: 26, h: 500, fill: "#6b4226" }
+  - { type: polygon, points: [[846, 140], [1000, 200], [846, 300]], fill: "#f2ead8" }
+  - { type: text, x: 540, y: 70, text: "LEADER HIẾU", size: 44, fill: "#f6e7c1", stroke: "#262626", lineWidth: 3 }
+characters:
+  - id: leader_hieu
+    x: 540
+    scale: 2.4
+    species: chicken
+    build: round
+    hair: bald
+    hat: pirate
+    outfit: pirate
+    expression: fierce
+    colors: { skin: "#fbf6ec", hat: "#1f1d24", shirt: "#7d1e2c", pants: "#2a2230" }
+actions:
+  - { char: leader_hieu, do: say, text: "Ta là Leader Hiếu!", gesture: true, at: 0.4 }
+  - { char: leader_hieu, do: expression, value: angry, at: "+0.2" }
+  - { char: leader_hieu, do: haki, duration: 3 }
+  - { do: camera, to: { zoom: 1.2, y: 430 }, duration: 0.4, easing: backOut, at: "with" }
+  - { char: leader_hieu, do: say, text: "Bá Vương Haki!", at: "with+0.4", duration: 2.2 }
+  - { char: leader_hieu, do: expression, value: fierce }
+  - { do: camera, to: { zoom: 1, y: 360 }, duration: 0.6, at: "with" }
+  - { char: leader_hieu, do: wave, duration: 1.5 }

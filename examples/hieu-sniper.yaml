@@ -1,0 +1,88 @@
+# "Vua Bắn Tỉa Hiếu": chubby Hiếu as a long-nosed sniper (curly hair, goggles, overalls, slingshot)
+# hides in a bush and ambushes the former leader (the snake) twice — a pellet, then a fire shot.
+video: { width: 1280, height: 720, fps: 30, style: peg, background: { top: "#9fd3f5", bottom: "#e9f6ff" } }
+ground: { y: 600, color: "#9ccc6a" }
+backdrop:
+  - { type: cloud, x: 220, y: 110, size: 1.1 }
+  - { type: cloud, x: 900, y: 80, size: 0.9 }
+  - { type: tree, x: 90, y: 600, size: 1.6 }
+  - { type: tree, x: 1180, y: 600, size: 1.4, fill: "#5c9e46" }
+  - { type: tree, x: 640, y: 600, size: 1.1, fill: "#6aab52" }
+  - { type: polygon, points: [[-600, 640], [1900, 640], [1900, 600], [-600, 600]], fill: "#c9b07c" }
+  - { type: text, x: 1010, y: 640, text: "→ Phòng họp", size: 20, fill: "#5b4a2c" }
+  # Ground in front of the hiding spot: covers Hiếu's lower body while he crouches below the ground line.
+  - { type: rect, x: 100, y: 607, w: 460, h: 33, fill: "#c9b07c", stroke: "#c9b07c", lineWidth: 0.01, depth: 1999 }
+  - { type: rect, x: 100, y: 640, w: 460, h: 2.7, fill: "#262626", stroke: "#262626", lineWidth: 0.01, depth: 1999 }
+  - { type: rect, x: 100, y: 642.7, w: 460, h: 140, fill: "#9ccc6a", stroke: "#9ccc6a", lineWidth: 0.01, depth: 1999 }
+  # The ambush bush, in front of Hiếu whatever his feet y is.
+  - { type: bush, x: 300, y: 612, size: 1.35, depth: 2000, rustle: [[3.4, 4.0], [11.4, 11.9], [17.5, 18.0], [22.5, 23.1]] }
+  - { type: bush, x: 1200, y: 604, size: 0.8 }
+characters:
+  # Hiếu béo, sniper look: long nose, mop of curls, goggles on the forehead, overalls, slingshot.
+  - id: hieu
+    x: 300
+    y: 740
+    scale: 1.6
+    species: mouse
+    build: chubby
+    hair: curly
+    nose: long
+    glasses: oval
+    hat: goggles
+    outfit: overalls
+    holding: slingshot
+    colors: { skin: "#aeaab0", hair: "#1d1a18", hat: "#4a3324", shirt: "#f4f0e4", pants: "#7d6a3a" }
+  # Leader cũ: the snake in a jacket, laptop under the arm.
+  - id: leader_cu
+    x: 1420
+    scale: 1.6
+    species: snake
+    build: slim
+    hair: bald
+    outfit: jacket
+    holding: laptop
+    facing: left
+    colors: { skin: "#7fb35a", accent: "#4d7a35", shirt: "#6b5b8a", pants: "#3a3150", prop: "#ffffff" }
+actions:
+  # The old leader strolls in and lays down the law.
+  - { char: leader_cu, do: walk, to: 860, at: 0.3 }
+  - { char: leader_cu, do: expression, value: fierce, at: "with" }
+  - { char: leader_cu, do: say, text: "Sprint này cả team OT tới 2h sáng nhé!", gesture: true, at: 3.2 }
+
+  # Hiếu peeks out of the bush.
+  - { char: hieu, do: move, to: { y: 612 }, duration: 0.45, easing: backOut, at: 3.5 }
+  - { char: hieu, do: expression, value: fierce, at: "with" }
+  - { do: camera, to: { x: 420, y: 420, zoom: 1.45 }, duration: 0.6, at: 6.0 }
+  - { char: hieu, do: say, text: "Hehe... Vua Bắn Tỉa Hiếu đã khoá mục tiêu!", at: "with+0.2" }
+
+  # First shot: a pellet to the head.
+  - { do: camera, to: { x: 640, y: 380, zoom: 1.05 }, duration: 0.5, at: 9.0 }
+  - { char: hieu, do: move, to: { y: 575 }, duration: 0.25, at: "with" }
+  - { char: hieu, do: shoot, target: leader_cu, ammo: pellet, aim: 1.0, flight: 0.45, at: "+0" }
+  - { char: leader_cu, do: expression, value: surprised, duration: 0.8, at: 10.95 }
+  - { char: hieu, do: move, to: { y: 740 }, duration: 0.3, easing: easeIn, at: "with+0.15" }
+  - { char: leader_cu, do: expression, value: angry, at: "+0" }
+  - { char: leader_cu, do: say, text: "Ui da! Đứa nào?!", duration: 1.6 }
+  - { char: leader_cu, do: turn, facing: right, at: "+0.1" }
+  - { char: leader_cu, do: wait, duration: 0.6 }
+  - { char: leader_cu, do: turn, facing: left }
+  - { char: leader_cu, do: shakeHead, duration: 1.2, at: "+0.4" }
+  - { char: leader_cu, do: say, text: "Hừm... chắc quả rơi. Đi họp tiếp.", at: "with" }
+
+  # Second shot, while he walks away: the fire star.
+  - { char: leader_cu, do: walk, to: 1040, speed: 50, at: 17.4 }
+  - { char: hieu, do: move, to: { y: 575 }, duration: 0.4, easing: backOut, at: 17.6 }
+  - { char: hieu, do: say, text: "Tuyệt chiêu... HOẢ TINH!", duration: 1.6, at: "+0.1" }
+  - { char: hieu, do: shoot, target: leader_cu, ammo: fire, aim: 0.9, flight: 0.55, react: false, at: "with+0.2" }
+  - { char: leader_cu, do: jump, duration: 0.9, at: 19.75 }
+  - { char: leader_cu, do: expression, value: scared, at: "with" }
+  - { char: leader_cu, do: say, text: "Á Á Á! Cháy đuôi rồiii!", duration: 1.6, at: "with" }
+  - { char: leader_cu, do: run, to: 1500, at: "+0" }
+
+  # Hiếu pops out and gloats.
+  - { char: hieu, do: move, to: { y: 600 }, duration: 0.5, easing: backOut, at: 22.6 }
+  - { do: camera, to: { x: 400, y: 400, zoom: 1.35 }, duration: 0.6, at: "with" }
+  - { char: hieu, do: expression, value: happy, at: "with" }
+  - { char: hieu, do: cheer, duration: 2.2, at: "+0" }
+  - { char: hieu, do: say, text: "Ha! Đụng tới team là gặp Vua Bắn Tỉa!", at: "with" }
+  - { char: hieu, do: expression, value: wink, at: "with+1.2" }

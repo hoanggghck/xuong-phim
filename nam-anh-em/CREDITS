@@ -1,0 +1,20 @@
+Năm anh em — third-party assets used in the film
+
+Music samples
+- Drums: "MuldjordKit" by Lars Muldjord (drumgizmo.org), FreePats version, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+- Samples (CC0 1.0): Karoryfer Samples / sfzinstruments (jazz double bass), VS Chamber Orchestra: Community Edition (Versilian Studios) (flute, glockenspiel), Versilian Community Sample Library (Versilian Studios) (vibraphone, hi-hat, woodblock, snare, suspended cymbal)
+- The score itself is original, composed in code for this film (music/score.py).
+
+Voice
+- Narration: Microsoft Edge neural text-to-speech, voice vi-VN-NamMinhNeural, via edge-tts (https://github.com/rany2/edge-tts). Check Microsoft's terms before commercial use.
+
+Fonts (SIL Open Font License 1.1; licence texts in fonts/)
+- Alfa Slab One — JM Solé (https://github.com/google/fonts/tree/main/ofl/alfaslabone)
+- Lobster — Pablo Impallari (https://github.com/google/fonts/tree/main/ofl/lobster)
+- Lexend — Bonnie Shaver-Troup, Thomas Jockin et al. (https://github.com/google/fonts/tree/main/ofl/lexend)
+
+Picture engine
+- Mid-century Cartoon style engine (engine/toon.js) from the Lemo-Opuscar library (github.com/lemomo-ai/lemo-opuscar); see that repository's LICENSE.
+- Characters are based on the user's own team (examples/team.yaml), redrawn in code.
+
+Sound effects and ambience are synthesised procedurally in mix.py.

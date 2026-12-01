@@ -1,0 +1,87 @@
+# 16-bit pixel RPG: a hero meets a traveller at the village gate and they set off together.
+video:
+  width: 1280
+  height: 720
+  fps: 24
+  style: pixel           # chibi sprites on a 4 px grid, 15-bit colour, RPG dialog windows (pixel: 5 for chunkier)
+  background: { top: "#5c94fc", bottom: "#bce0ff" }
+
+ground: { y: 600, color: "#6cbf4a" }
+
+backdrop:
+  # Far mountains and hills
+  - { type: polygon, points: [[-20, 430], [160, 250], [300, 380], [430, 230], [620, 430]], fill: "#7d8fc9" }
+  - { type: polygon, points: [[560, 430], [760, 270], [900, 360], [1060, 220], [1300, 430]], fill: "#8a9bd3" }
+  - { type: ellipse, x: 240, y: 470, rx: 360, ry: 90, fill: "#4f9a3c" }
+  - { type: ellipse, x: 1000, y: 480, rx: 420, ry: 100, fill: "#468f36" }
+  - { type: rect, x: -20, y: 470, w: 1320, h: 140, fill: "#58ad3e" }
+
+  # Clouds and sun
+  - { type: circle, x: 1120, y: 100, r: 44, fill: "#fff2a8" }
+  - { type: cloud, x: 280, y: 110, size: 1 }
+  - { type: cloud, x: 720, y: 80, size: 0.8 }
+
+  # Village house
+  - { type: rect, x: 860, y: 430, w: 220, h: 170, fill: "#e8d2a6" }
+  - { type: polygon, points: [[840, 440], [970, 340], [1100, 440]], fill: "#c8503c" }
+  - { type: rect, x: 950, y: 520, w: 46, h: 80, fill: "#8a5a32" }
+  - { type: rect, x: 890, y: 470, w: 40, h: 36, fill: "#9fd4ff" }
+  - { type: rect, x: 1020, y: 470, w: 40, h: 36, fill: "#9fd4ff" }
+
+  # Dirt road and fence
+  - { type: polygon, points: [[-20, 640], [1300, 640], [1300, 700], [-20, 700]], fill: "#d8b070", stroke: "#d8b070", lineWidth: 0.5 }
+  - { type: rect, x: 40, y: 560, w: 300, h: 8, fill: "#b07a44" }
+  - { type: rect, x: 60, y: 540, w: 10, h: 60, fill: "#b07a44" }
+  - { type: rect, x: 190, y: 540, w: 10, h: 60, fill: "#b07a44" }
+  - { type: rect, x: 320, y: 540, w: 10, h: 60, fill: "#b07a44" }
+
+  - { type: tree, x: 480, y: 600, size: 1.1, fill: "#3f8f3a" }
+  - { type: bush, x: 1180, y: 600, size: 0.7, fill: "#4ea83e", rustle: [[9.2, 10.4]] }
+
+characters:
+  - id: hoang
+    x: -100
+    scale: 1.6
+    hair: spiky
+    hat: headband
+    outfit: belted
+    colors: { skin: "#f2c48f", hair: "#3a2a1c", shirt: "#2f6fd8", pants: "#4a3a2a", shoes: "#6a3a1a", hat: "#e0302a" }
+  - id: lan
+    x: 760
+    scale: 1.6
+    facing: left
+    hair: long
+    outfit: dress
+    colors: { skin: "#f5d0a8", hair: "#e07ab0", shirt: "#8a4fd6", pants: "#5a2f8a", shoes: "#3a2050" }
+  - id: tu
+    x: 1400
+    scale: 1.6
+    facing: left
+    species: cat
+    outfit: pirate
+    hat: pirate
+    colors: { skin: "#f0e0c8", hair: "#f0e0c8", shirt: "#a83a2a", pants: "#2a2a3a", accent: "#e8963a", hat: "#2a2a3a" }
+
+actions:
+  - { char: hoang, do: walk, to: 520 }
+  - { char: lan, do: expression, value: happy, at: 1.8 }
+  - { char: lan, do: wave, duration: 1.4, at: "with" }
+  - { char: lan, do: say, text: "Chào dũng sĩ! Cậu đến làng Sương Mai à?" }
+  - { char: hoang, do: nod, duration: 1.2, at: "with+0.4" }
+  - { char: hoang, do: say, text: "Mình đang đi tìm viên ngọc rồng bị mất.", gesture: true }
+  - { char: lan, do: expression, value: surprised, at: "with" }
+  - { char: lan, do: startle, at: "with" }
+  - { char: lan, do: say, text: "Ngọc rồng?! Cho mình đi cùng với!" }
+  - { char: lan, do: expression, value: happy, at: "with" }
+  - { char: tu, do: run, to: 1000, at: "with+0.8" }
+  - { char: tu, do: say, text: "Khoan đã! Thêm một người nữa nè!" }
+  - { char: hoang, do: expression, value: surprised, at: "with" }
+  - { char: hoang, do: jump, at: "with" }
+  - { char: hoang, do: expression, value: happy }
+  - { char: hoang, do: cheer, duration: 1.4, at: "with" }
+  - { char: lan, do: cheer, duration: 1.4, at: "with" }
+  - { char: tu, do: cheer, duration: 1.4, at: "with" }
+  - { char: hoang, do: say, text: "Tổ đội đã thành lập! Lên đường thôi!", at: "with" }
+  - { char: hoang, do: run, to: 1500 }
+  - { char: lan, do: run, to: 1550, at: "with+0.2" }
+  - { char: tu, do: run, to: 1600, at: "with+0.3" }
