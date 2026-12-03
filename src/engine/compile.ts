@@ -232,7 +232,12 @@ export const compile = (script: Script): CompiledScene => {
         case 'gesture':
         case 'sit':
         case 'tremble':
-        case 'startle': {
+        case 'startle':
+        case 'coverEars':
+        case 'crossArms':
+        case 'hooray':
+        case 'eat':
+        case 'hug': {
           end = start + action.duration;
           const clip = clips[action.do];
           // One-shot clips play once at their natural speed, then hold their rest pose.

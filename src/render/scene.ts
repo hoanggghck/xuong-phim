@@ -33,6 +33,30 @@ const paint = (ctx: Ctx, shape: { fill: string; stroke?: string; lineWidth: numb
   ctx.fill();
 };
 
+/** Rough world bounds [x0, y0, x1, y1] of a shape, stroke excluded. */
+const boundsCache = new WeakMap<BackdropShape, readonly [number, number, number, number]>();
+const shapeBounds = (s: BackdropShape) => {
+  const known = boundsCache.get(s);
+  if (known) return known;
+  const around = (x: number, y: number, rx: number, ry: number) => [x - rx, y - ry, x + rx, y + ry] as const;
+  const measure = () => {
+    switch (s.type) {
+      case 'rect': return [Math.min(s.x, s.x + s.w), Math.min(s.y, s.y + s.h), Math.max(s.x, s.x + s.w), Math.max(s.y, s.y + s.h)] as const;
+      case 'circle': return around(s.x, s.y, s.r, s.r);
+      case 'ellipse': return around(s.x, s.y, s.rx, s.ry);
+      case 'polygon': {
+        const xs = s.points.map((p) => p[0]), ys = s.points.map((p) => p[1]);
+        return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] as const;
+      }
+      case 'text': return around(s.x, s.y, s.text.length * s.size * 1.2, s.size * 2);
+      default: return around(s.x, s.y, s.size * 300, s.size * 300);
+    }
+  };
+  const b = measure();
+  boundsCache.set(s, b);
+  return b;
+};
+
 const drawBackdropShape = (ctx: Ctx, s: BackdropShape, time = 0) => {
   ctx.globalAlpha = s.opacity;
   ctx.beginPath();
@@ -249,7 +273,7 @@ let worldCanvas: Layer | undefined;
 export const drawFrame = (ctx: Ctx, scene: CompiledScene, frame: Frame) => {
   const { width, height } = scene.script.video;
   const cam = cameraMatrix(frame, width, height);
-  const ordered = frame.characters.filter((cf) => cf.opacity > 0).sort((a, b) => a.shadow.y - b.shadow.y);
+  const ordered = frame.characters.filter((cf) => cf.opacity > 0).sort((a, b) => a.shadow.y + a.character.def.depthShift - b.shadow.y - b.character.def.depthShift);
   const px = scene.script.video.pixel ?? scene.style.pixel?.size;
   if (!px) {
     drawWorld(ctx, scene, frame, cam);
@@ -297,22 +321,34 @@ const drawWorld = (ctx: Ctx, scene: CompiledScene, frame: Frame, cam: Mat) => {
     }
   }
   const ink = scene.style.ink;
+  const shown = (shape: BackdropShape) => !shape.when || shape.when.some(([from, to]) => frame.time >= from && frame.time < to);
   const drawShape = (shape: BackdropShape) => {
-    if (shape.when && !shape.when.some(([from, to]) => frame.time >= from && frame.time < to)) return;
     // Inked styles outline backdrop shapes too, unless the script sets a stroke.
     const inked = ink && !shape.stroke && shape.type !== 'text' ? { ...shape, stroke: ink.color, lineWidth: ink.width } : shape;
-    setMatrix(ctx, cam);
+    const d = shape.drift;
+    let m = cam;
+    if (d) {
+      const u = (frame.time - d.at) / d.for;
+      const k = easings[d.easing](d.loop ? u - Math.floor(u) : clamp(u, 0, 1));
+      m = multiply(cam, [1, 0, 0, 1, d.dx * k, d.dy * k]);
+    }
+    // Skip shapes that fall outside the frame (other sets of a long film).
+    const [x0, y0, x1, y1] = shapeBounds(shape);
+    const cx = m[0] * (x0 + x1) / 2 + m[2] * (y0 + y1) / 2 + m[4], cy = m[1] * (x0 + x1) / 2 + m[3] * (y0 + y1) / 2 + m[5];
+    const scale = Math.hypot(m[0], m[1]), reach = (Math.hypot(x1 - x0, y1 - y0) / 2 + inked.lineWidth) * scale;
+    if (cx + reach < 0 || cy + reach < 0 || cx - reach > width || cy - reach > height) return;
+    setMatrix(ctx, m);
     drawBackdropShape(ctx, inked, frame.time);
   };
   // Shapes without depth are the backdrop; shapes with depth are props that sort
   // with the characters (by feet y), so a table can sit between two rows of people.
-  for (const shape of scene.script.backdrop) if (shape.depth === undefined) drawShape(shape);
+  for (const shape of scene.script.backdrop) if (shape.depth === undefined && shown(shape)) drawShape(shape);
 
   type Item = { depth: number; order: number } & ({ cf: CharacterFrame } | { shape: BackdropShape });
   const items: Item[] = [
-    ...frame.characters.map((cf, order) => ({ depth: cf.shadow.y, order, cf })),
+    ...frame.characters.map((cf, order) => ({ depth: cf.shadow.y + cf.character.def.depthShift, order, cf })),
     ...scene.script.backdrop
-      .filter((s) => s.depth !== undefined)
+      .filter((s) => s.depth !== undefined && shown(s))
       .map((shape, order) => ({ depth: shape.depth!, order: 1000 + order, shape })),
   ].sort((a, b) => a.depth - b.depth || a.order - b.order);
 
@@ -323,7 +359,7 @@ const drawWorld = (ctx: Ctx, scene: CompiledScene, frame: Frame, cam: Mat) => {
     }
     const { cf } = item;
     if (cf.opacity <= 0) continue;
-    drawShadow(ctx, cf, cam);
+    if (cf.character.def.shadow) drawShadow(ctx, cf, cam);
     drawAuraBack(ctx, cf, cam);
     drawAfterimages(ctx, scene, cf, cam);
     if (cf.opacity >= 1) {

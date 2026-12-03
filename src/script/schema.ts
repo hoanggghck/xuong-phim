@@ -18,9 +18,9 @@ const at = z
   .optional();
 
 export const EXPRESSIONS = ['neutral', 'happy', 'sad', 'angry', 'surprised', 'scared', 'thinking', 'wink', 'fierce'] as const;
-export const HAIR_STYLES = ['short', 'long', 'spiky', 'bun', 'buzz', 'side', 'tuft', 'curly', 'bald', 'bob'] as const;
+export const HAIR_STYLES = ['short', 'long', 'spiky', 'bun', 'buzz', 'side', 'tuft', 'curly', 'bald', 'bob', 'sidetail'] as const;
 export const BUILDS = ['slim', 'regular', 'round', 'chubby', 'tall'] as const;
-export const OUTFITS = ['plain', 'jacket', 'belted', 'dress', 'hoodie', 'suit', 'pirate', 'aviator', 'overalls', 'plaid'] as const;
+export const OUTFITS = ['plain', 'jacket', 'belted', 'dress', 'hoodie', 'suit', 'pirate', 'aviator', 'overalls', 'plaid', 'apron'] as const;
 /** Peg style: "human" or an animal head (ears, snout). */
 export const SPECIES = ['human', 'pig', 'ox', 'mouse', 'cat', 'tiger', 'snake', 'chicken'] as const;
 /** "pirate" is a captain's tricorn with a skull badge; "goggles" are sniper goggles pushed up on the forehead. */
@@ -28,7 +28,7 @@ export const HATS = ['none', 'cap', 'pilot', 'headband', 'pirate', 'goggles'] as
 /** Haki action kinds. */
 export const HAKI_KINDS = ['conqueror', 'observation', 'armament'] as const;
 /** Peg style: held in the front hand. */
-export const PROPS = ['none', 'laptop', 'bag', 'boba', 'slingshot'] as const;
+export const PROPS = ['none', 'laptop', 'bag', 'boba', 'slingshot', 'stick', 'snake', 'fork', 'brush', 'chopsticks', 'popcorn', 'bun', 'coffee', 'spatula', 'barechopsticks', 'meat'] as const;
 /** What a `shoot` action fires. */
 export const AMMO = ['pellet', 'fire'] as const;
 
@@ -59,6 +59,10 @@ export const characterSchema = z.object({
   holding: z.enum(PROPS).default('none'),
   expression: z.enum(EXPRESSIONS).default('neutral'),
   visible: z.boolean().default(true),
+  /** false drops the ground shadow, e.g. for a character carried by another. */
+  shadow: z.boolean().default(true),
+  /** Added to the feet line when sorting, so a lifted character can draw in front of its carrier. */
+  depthShift: z.number().default(0),
   colors: z
     .object({
       skin: color.default('#f2c9a0'),
@@ -89,7 +93,7 @@ const locomotion = (name: 'walk' | 'run') =>
     duration: z.number().positive().optional(),
   });
 
-const gestureClips = ['wave', 'nod', 'shakeHead', 'cheer', 'think', 'gesture', 'sit', 'tremble', 'startle'] as const;
+const gestureClips = ['wave', 'nod', 'shakeHead', 'cheer', 'think', 'gesture', 'sit', 'tremble', 'startle', 'coverEars', 'crossArms', 'hooray', 'eat', 'hug'] as const;
 
 export const actionSchema = z.discriminatedUnion('do', [
   locomotion('walk'),
@@ -182,6 +186,10 @@ const shapeBase = {
   depth: z.number().optional(),
   /** Only drawn during these [start, end) windows in seconds, e.g. a screen that switches content. */
   when: z.array(z.tuple([z.number(), z.number()])).optional(),
+  /** Slides the shape by (dx, dy) over `for` seconds from `at`, then holds; `loop` starts over each time. */
+  drift: z
+    .object({ at: z.number(), for: z.number().positive(), dx: z.number().default(0), dy: z.number().default(0), easing: easing.default('linear'), loop: z.boolean().default(false) })
+    .optional(),
 };
 
 export const backdropShapeSchema = z.discriminatedUnion('type', [

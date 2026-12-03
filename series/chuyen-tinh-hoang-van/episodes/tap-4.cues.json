@@ -1,0 +1,647 @@
+{
+ "duration": 263.5,
+ "cues": [
+  {
+   "key": "m_main",
+   "at": 0,
+   "vol": 0.16,
+   "loop": true,
+   "fade": 1.2,
+   "len": 28
+  },
+  {
+   "key": "s_shutter",
+   "at": 1,
+   "vol": 0.8
+  },
+  {
+   "key": "s_ting",
+   "at": 3.3,
+   "vol": 0.6
+  },
+  {
+   "key": "s_pop",
+   "at": 4.8,
+   "vol": 0.5
+  },
+  {
+   "key": "s_ting",
+   "at": 5.4,
+   "vol": 0.5
+  },
+  {
+   "key": "s_pop",
+   "at": 8.9,
+   "vol": 0.6
+  },
+  {
+   "key": "s_drum",
+   "at": 10.9,
+   "vol": 0.9
+  },
+  {
+   "key": "s_bulb",
+   "at": 11.8,
+   "vol": 0.8
+  },
+  {
+   "key": "s_ting",
+   "at": 16.7,
+   "vol": 0.5
+  },
+  {
+   "key": "s_ting",
+   "at": 18.9,
+   "vol": 0.5
+  },
+  {
+   "key": "s_ting",
+   "at": 20.9,
+   "vol": 0.5
+  },
+  {
+   "key": "n01",
+   "at": 21.8,
+   "vol": 1
+  },
+  {
+   "key": "s_sizzle",
+   "at": 21.9,
+   "vol": 0.5,
+   "loop": true,
+   "len": 6
+  },
+  {
+   "key": "n02",
+   "at": 25,
+   "vol": 1
+  },
+  {
+   "key": "s_ting",
+   "at": 25.4,
+   "vol": 0.9
+  },
+  {
+   "key": "m_fail",
+   "at": 28,
+   "vol": 0.18,
+   "loop": true,
+   "fade": 1.2,
+   "len": 44.2
+  },
+  {
+   "key": "s_drum",
+   "at": 30.9,
+   "vol": 0.9
+  },
+  {
+   "key": "s_tense",
+   "at": 32.9,
+   "vol": 0.5
+  },
+  {
+   "key": "s_doorbell",
+   "at": 38.2,
+   "vol": 0.9
+  },
+  {
+   "key": "s_tick",
+   "at": 40,
+   "vol": 0.8
+  },
+  {
+   "key": "s_drum",
+   "at": 40.5,
+   "vol": 0.8
+  },
+  {
+   "key": "s_tick",
+   "at": 42.4,
+   "vol": 0.4,
+   "loop": true,
+   "len": 4
+  },
+  {
+   "key": "s_tense",
+   "at": 46.7,
+   "vol": 0.5
+  },
+  {
+   "key": "s_ting",
+   "at": 52.6,
+   "vol": 0.6
+  },
+  {
+   "key": "s_flat",
+   "at": 53.7,
+   "vol": 0.4
+  },
+  {
+   "key": "s_rain",
+   "at": 62,
+   "vol": 0.4,
+   "loop": true,
+   "len": 10
+  },
+  {
+   "key": "s_fail",
+   "at": 63.7,
+   "vol": 0.8
+  },
+  {
+   "key": "n03",
+   "at": 65.3,
+   "vol": 1
+  },
+  {
+   "key": "n04",
+   "at": 67.3,
+   "vol": 1
+  },
+  {
+   "key": "n05",
+   "at": 69.3,
+   "vol": 1
+  },
+  {
+   "key": "m_main",
+   "at": 72.2,
+   "vol": 0.16,
+   "loop": true,
+   "fade": 1.2,
+   "len": 16
+  },
+  {
+   "key": "s_typing",
+   "at": 72.7,
+   "vol": 0.4,
+   "loop": true,
+   "len": 1.4
+  },
+  {
+   "key": "s_bubble",
+   "at": 74.3,
+   "vol": 0.5
+  },
+  {
+   "key": "s_bubble",
+   "at": 76.8,
+   "vol": 0.5
+  },
+  {
+   "key": "s_ting",
+   "at": 76.8,
+   "vol": 0.8
+  },
+  {
+   "key": "s_drum",
+   "at": 81.8,
+   "vol": 0.7
+  },
+  {
+   "key": "s_ting",
+   "at": 84.4,
+   "vol": 0.9
+  },
+  {
+   "key": "m_epic",
+   "at": 88.2,
+   "vol": 0.24,
+   "loop": true,
+   "fade": 1.2,
+   "len": 20
+  },
+  {
+   "key": "s_drum",
+   "at": 89.4,
+   "vol": 1
+  },
+  {
+   "key": "s_pop",
+   "at": 92.95,
+   "vol": 0.5
+  },
+  {
+   "key": "s_pop",
+   "at": 93.3,
+   "vol": 0.5
+  },
+  {
+   "key": "s_pop",
+   "at": 93.65,
+   "vol": 0.5
+  },
+  {
+   "key": "s_pop",
+   "at": 94,
+   "vol": 0.5
+  },
+  {
+   "key": "s_whoosh",
+   "at": 94.8,
+   "vol": 0.8
+  },
+  {
+   "key": "s_sizzle",
+   "at": 94.9,
+   "vol": 0.5,
+   "loop": true,
+   "len": 4
+  },
+  {
+   "key": "s_whoosh",
+   "at": 99,
+   "vol": 0.6
+  },
+  {
+   "key": "s_dream",
+   "at": 99.2,
+   "vol": 0.5
+  },
+  {
+   "key": "s_drum",
+   "at": 103.7,
+   "vol": 1
+  },
+  {
+   "key": "s_ting",
+   "at": 104,
+   "vol": 0.9
+  },
+  {
+   "key": "m_main",
+   "at": 108.2,
+   "vol": 0.16,
+   "loop": true,
+   "fade": 1.2,
+   "len": 12
+  },
+  {
+   "key": "s_ting",
+   "at": 110.8,
+   "vol": 1
+  },
+  {
+   "key": "s_drum",
+   "at": 115.9,
+   "vol": 0.7
+  },
+  {
+   "key": "s_drum",
+   "at": 117.7,
+   "vol": 0.9
+  },
+  {
+   "key": "s_scooter",
+   "at": 120.2,
+   "vol": 0.25,
+   "loop": true,
+   "len": 20
+  },
+  {
+   "key": "m_love",
+   "at": 120.2,
+   "vol": 0.22,
+   "loop": true,
+   "fade": 1.2,
+   "len": 4.2
+  },
+  {
+   "key": "m_love",
+   "at": 124.4,
+   "vol": 0.3,
+   "loop": true,
+   "fade": 1.2,
+   "len": 15.8
+  },
+  {
+   "key": "s_drum",
+   "at": 128.2,
+   "vol": 0.8
+  },
+  {
+   "key": "s_bulb",
+   "at": 135.4,
+   "vol": 0.9
+  },
+  {
+   "key": "s_ting",
+   "at": 135.5,
+   "vol": 1
+  },
+  {
+   "key": "n06",
+   "at": 137,
+   "vol": 1
+  },
+  {
+   "key": "s_scooter",
+   "at": 140.2,
+   "vol": 0.22,
+   "loop": true,
+   "len": 14.6
+  },
+  {
+   "key": "m_main",
+   "at": 140.2,
+   "vol": 0.16,
+   "loop": true,
+   "fade": 1.2,
+   "len": 15
+  },
+  {
+   "key": "s_pop",
+   "at": 143,
+   "vol": 0.5
+  },
+  {
+   "key": "v01",
+   "at": 144.1,
+   "vol": 1
+  },
+  {
+   "key": "h01",
+   "at": 147.3,
+   "vol": 1
+  },
+  {
+   "key": "s_firework",
+   "at": 150.4,
+   "vol": 0.7
+  },
+  {
+   "key": "s_crowd",
+   "at": 155.2,
+   "vol": 0.3,
+   "loop": true,
+   "len": 5
+  },
+  {
+   "key": "m_love",
+   "at": 155.2,
+   "vol": 0.2,
+   "loop": true,
+   "fade": 1.2,
+   "len": 15
+  },
+  {
+   "key": "s_shutter",
+   "at": 164,
+   "vol": 0.6
+  },
+  {
+   "key": "s_shutter",
+   "at": 164.9,
+   "vol": 0.6
+  },
+  {
+   "key": "s_wind",
+   "at": 166.2,
+   "vol": 0.4,
+   "loop": true,
+   "len": 14
+  },
+  {
+   "key": "m_love",
+   "at": 170.2,
+   "vol": 0.34,
+   "loop": true,
+   "fade": 1.2,
+   "len": 10
+  },
+  {
+   "key": "m_love",
+   "at": 180.2,
+   "vol": 0.22,
+   "loop": true,
+   "fade": 1.2,
+   "len": 10
+  },
+  {
+   "key": "s_pop",
+   "at": 184.95,
+   "vol": 0.6
+  },
+  {
+   "key": "m_main",
+   "at": 190.2,
+   "vol": 0.16,
+   "loop": true,
+   "fade": 1.2,
+   "len": 18
+  },
+  {
+   "key": "s_slurp",
+   "at": 191.1,
+   "vol": 0.6
+  },
+  {
+   "key": "s_slurp",
+   "at": 193.3,
+   "vol": 0.6
+  },
+  {
+   "key": "s_scooter",
+   "at": 195.6,
+   "vol": 0.22,
+   "loop": true,
+   "len": 5.4
+  },
+  {
+   "key": "v02",
+   "at": 196.5,
+   "vol": 1
+  },
+  {
+   "key": "s_pop",
+   "at": 199.6,
+   "vol": 0.7
+  },
+  {
+   "key": "s_ting",
+   "at": 201.6,
+   "vol": 0.8
+  },
+  {
+   "key": "s_pop",
+   "at": 202.6,
+   "vol": 0.6
+  },
+  {
+   "key": "s_drum",
+   "at": 204,
+   "vol": 1
+  },
+  {
+   "key": "s_drum",
+   "at": 204.8,
+   "vol": 0.9
+  },
+  {
+   "key": "m_main",
+   "at": 208.2,
+   "vol": 0.16,
+   "loop": true,
+   "fade": 1.2,
+   "len": 10
+  },
+  {
+   "key": "s_paper",
+   "at": 208.55,
+   "vol": 0.6
+  },
+  {
+   "key": "s_typing",
+   "at": 210.6,
+   "vol": 0.4,
+   "loop": true,
+   "len": 2.5
+  },
+  {
+   "key": "s_vibrate",
+   "at": 213.3,
+   "vol": 0.8
+  },
+  {
+   "key": "s_bubble",
+   "at": 213.9,
+   "vol": 0.6
+  },
+  {
+   "key": "s_slam",
+   "at": 216.2,
+   "vol": 1
+  },
+  {
+   "key": "s_whoosh",
+   "at": 217,
+   "vol": 0.7
+  },
+  {
+   "key": "m_main",
+   "at": 218.2,
+   "vol": 0.1,
+   "loop": true,
+   "fade": 1.2,
+   "len": 2.4
+  },
+  {
+   "key": "s_cicada",
+   "at": 218.4,
+   "vol": 0.5,
+   "loop": true,
+   "len": 2.8
+  },
+  {
+   "key": "s_wind",
+   "at": 220.6,
+   "vol": 0.3,
+   "loop": true,
+   "len": 5
+  },
+  {
+   "key": "v03",
+   "at": 226.7,
+   "vol": 1
+  },
+  {
+   "key": "m_love",
+   "at": 228.4,
+   "vol": 0.22,
+   "loop": true,
+   "fade": 1.2,
+   "len": 7.8
+  },
+  {
+   "key": "v04",
+   "at": 228.6,
+   "vol": 1
+  },
+  {
+   "key": "s_ting",
+   "at": 228.6,
+   "vol": 0.8
+  },
+  {
+   "key": "s_freeze",
+   "at": 230.8,
+   "vol": 0.8
+  },
+  {
+   "key": "s_crash",
+   "at": 232.8,
+   "vol": 1
+  },
+  {
+   "key": "s_drum",
+   "at": 234.15,
+   "vol": 1
+  },
+  {
+   "key": "m_love",
+   "at": 236.2,
+   "vol": 0.2,
+   "loop": true,
+   "fade": 1.2,
+   "len": 14
+  },
+  {
+   "key": "v05",
+   "at": 236.5,
+   "vol": 1
+  },
+  {
+   "key": "v06",
+   "at": 239.5,
+   "vol": 1
+  },
+  {
+   "key": "s_swipe",
+   "at": 241.9,
+   "vol": 0.8
+  },
+  {
+   "key": "s_swipe",
+   "at": 242.5,
+   "vol": 0.8
+  },
+  {
+   "key": "s_ting",
+   "at": 243.2,
+   "vol": 0.9
+  },
+  {
+   "key": "h02",
+   "at": 245.4,
+   "vol": 1
+  },
+  {
+   "key": "m_love",
+   "at": 250.2,
+   "vol": 0.3,
+   "loop": true,
+   "fade": 1.2,
+   "len": 13.3
+  },
+  {
+   "key": "s_ting",
+   "at": 251.8,
+   "vol": 1
+  },
+  {
+   "key": "n07",
+   "at": 252.6,
+   "vol": 1
+  },
+  {
+   "key": "n08",
+   "at": 255.4,
+   "vol": 1
+  },
+  {
+   "key": "s_ting",
+   "at": 258.8,
+   "vol": 0.8
+  }
+ ]
+}
