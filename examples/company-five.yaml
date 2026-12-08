@@ -1,0 +1,77 @@
+# Character sheet: the five FE team members side by side, each with a name tag.
+video: { width: 1600, height: 900, fps: 30, style: peg, background: "#f4ecdc" }
+ground: { y: 740, color: "#dcc3a0", line: false }
+
+backdrop:
+  - { type: rect, x: -10, y: 660, w: 1620, h: 300, fill: "#dcc3a0" }
+  - { type: rect, x: -10, y: 642, w: 1620, h: 18, fill: "#e6d8bd" }
+  - { type: text, x: 800, y: 110, text: "Đội FE — 5 thành viên", size: 52, fill: "#2f5d9e" }
+  # Name tags under each member
+  - { type: rect, x: 110, y: 790, w: 220, h: 56, r: 12, fill: "#ffffff" }
+  - { type: text, x: 220, y: 828, text: "Tài", size: 30, fill: "#9c6b45" }
+  - { type: rect, x: 400, y: 790, w: 220, h: 56, r: 12, fill: "#ffffff" }
+  - { type: text, x: 510, y: 828, text: "Hiếu Trần", size: 30, fill: "#2f3a4a" }
+  - { type: rect, x: 690, y: 790, w: 220, h: 56, r: 12, fill: "#ffffff" }
+  - { type: text, x: 800, y: 828, text: "Tú Trần", size: 30, fill: "#d9772a" }
+  - { type: rect, x: 980, y: 790, w: 220, h: 56, r: 12, fill: "#ffffff" }
+  - { type: text, x: 1090, y: 828, text: "Đức", size: 30, fill: "#3a8f68" }
+  - { type: rect, x: 1270, y: 790, w: 220, h: 56, r: 12, fill: "#ffffff" }
+  - { type: text, x: 1380, y: 828, text: "Hoàng", size: 30, fill: "#d9607a" }
+
+characters:
+  # Tài: calico cat in a brown hoodie
+  - id: tai
+    x: 220
+    scale: 2.7
+    species: cat
+    build: slim
+    hair: bald
+    outfit: hoodie
+    colors: { skin: "#fff3e3", shirt: "#9c6b45", pants: "#4a3a2c", accent: "#f2a54a" }
+  # Hiếu Trần: the fat mouse in a suit, oval glasses
+  - id: hieu
+    x: 510
+    scale: 2.7
+    species: mouse
+    build: chubby
+    hair: bald
+    glasses: oval
+    outfit: suit
+    colors: { skin: "#aeaab0", shirt: "#2f3a4a", pants: "#1f2630" }
+  # Tú Trần: the captain, an ox with a pilot cap (centre)
+  - id: tu
+    x: 800
+    scale: 2.7
+    species: ox
+    build: round
+    hair: bald
+    hat: pilot
+    outfit: hoodie
+    colors: { skin: "#b8a690", shirt: "#f2994a", pants: "#4a3a2c" }
+  # Đức: grey mouse
+  - id: duc
+    x: 1090
+    scale: 2.7
+    species: mouse
+    build: slim
+    hair: bald
+    outfit: hoodie
+    colors: { skin: "#9ea4ad", shirt: "#4fb286", pants: "#2f4f43" }
+  # Hoàng: pink pig, round glasses
+  - id: hoang
+    x: 1380
+    scale: 2.7
+    species: pig
+    build: round
+    hair: bald
+    glasses: round
+    outfit: hoodie
+    colors: { skin: "#f7b8c4", shirt: "#e6e6e1", pants: "#4a4f5a" }
+
+actions:
+  - { char: tai,   do: expression, value: happy, at: 0 }
+  - { char: hieu,  do: expression, value: happy, at: 0 }
+  - { char: tu,    do: expression, value: happy, at: 0 }
+  - { char: duc,   do: expression, value: wink,  at: 0 }
+  - { char: hoang, do: expression, value: happy, at: 0 }
+  - { char: tu,    do: wave, duration: 2, at: 0.2 }

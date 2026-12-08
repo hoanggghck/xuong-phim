@@ -18,6 +18,7 @@ Output goes to `out/` (ignored by git). Preview any script live in the browser w
 | `chuyen-tinh-hoang-van` | Chuyện tình Hoàng & Vân (series, 4 episodes) | Story series | Voices + SFX + music (episode 4 silent so far) | `series/chuyen-tinh-hoang-van/` |
 | `dung-nhu-hieu-om` | Đừng như Hiếu Ốm | Story film | Voices + SFX + music | `examples/dung-nhu-hieu-om.yaml` |
 | `nam-anh-em` | Năm anh em | Team intro film (mid-century cartoon) | Voice + score | `nam-anh-em/` |
+| `fe-deadline-2027` | FE team racing the 2027 deadline (helicopter) | Short gag | Voice + SFX + music | `examples/fe-deadline-2027.gen.mjs` |
 | `hieu-sniper` | Vua Bắn Tỉa Hiếu | Short gag | Silent | `examples/hieu-sniper.yaml` |
 | `team` | The FE team walks in | Short | Silent | `examples/team.yaml` |
 | `leader-hieu` | Leader Hiếu (chicken pirate captain) | Character sheet | Silent | `examples/leader-hieu.yaml` |
@@ -73,3 +74,13 @@ LIB=/path/to/lemo-opuscar sh nam-anh-em/build.sh
 
 Add a row to the catalog with its key, title, kind, sound and script path, and a build note if it
 needs more than the one-step silent render.
+
+### `fe-deadline-2027`
+
+Clips are in `out/audio/fe-deadline-2027/` (one voice, "Cuong" `oDwTDN34TJi6YiaJ8uzb`, for every line).
+
+```sh
+node examples/fe-deadline-2027.gen.mjs
+pnpm render examples/fe-deadline-2027.yaml -o out/fe-deadline-2027.mp4
+node examples/fe-deadline-2027.mix.mjs out/fe-deadline-2027.mp4 out/fe-deadline-2027.final.mp4
+```
