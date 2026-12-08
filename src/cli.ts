@@ -18,13 +18,17 @@ program
   .argument('<script>', 'scene script (.yaml, .yml or .json)')
   .option('-o, --out <file>', 'output .mp4 file')
   .option('--crf <n>', 'x264 quality (lower is better)', '20')
-  .action(async (file: string, opts: { out?: string; crf: string }) => {
+  .option('--from <seconds>', 'render only from this moment')
+  .option('--to <seconds>', 'render only up to this moment')
+  .action(async (file: string, opts: { out?: string; crf: string; from?: string; to?: string }) => {
     const scene = compile(await loadScript(file));
     const out = opts.out ?? defaultOut(file, '.mp4');
     const started = Date.now();
     let lastPct = -1;
     await renderVideo(scene, out, {
       crf: Number(opts.crf),
+      from: opts.from === undefined ? undefined : Number(opts.from),
+      to: opts.to === undefined ? undefined : Number(opts.to),
       onProgress: (i, total) => {
         const pct = Math.floor((i / total) * 100);
         if (pct !== lastPct && pct % 10 === 0) {

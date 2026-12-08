@@ -1,0 +1,699 @@
+{
+ "duration": 282.06,
+ "cues": [
+  {
+   "key": "s_cafe",
+   "at": 0,
+   "vol": 0.22,
+   "loop": true,
+   "len": 8
+  },
+  {
+   "key": "m_main",
+   "at": 0,
+   "vol": 0.16,
+   "loop": true,
+   "fade": 1.2,
+   "len": 9.9
+  },
+  {
+   "key": "n01",
+   "at": 2.6,
+   "vol": 1
+  },
+  {
+   "key": "n02",
+   "at": 5.65,
+   "vol": 1
+  },
+  {
+   "key": "m_tet",
+   "at": 9.9,
+   "vol": 0.14,
+   "loop": true,
+   "fade": 1.2,
+   "len": 42.5
+  },
+  {
+   "key": "n15",
+   "at": 10.3,
+   "vol": 1
+  },
+  {
+   "key": "s_cough",
+   "at": 10.7,
+   "vol": 0.5
+  },
+  {
+   "key": "s_cough",
+   "at": 13.3,
+   "vol": 0.5
+  },
+  {
+   "key": "n16",
+   "at": 14.77,
+   "vol": 1
+  },
+  {
+   "key": "s_scooter",
+   "at": 19.82,
+   "vol": 0.4,
+   "loop": true,
+   "len": 4.2
+  },
+  {
+   "key": "n17",
+   "at": 20.22,
+   "vol": 1
+  },
+  {
+   "key": "s_firecracker",
+   "at": 20.32,
+   "vol": 0.3,
+   "loop": true,
+   "len": 3.5
+  },
+  {
+   "key": "a06",
+   "at": 26.12,
+   "vol": 1
+  },
+  {
+   "key": "s_scooter",
+   "at": 33.56,
+   "vol": 0.4,
+   "loop": true,
+   "len": 4.2
+  },
+  {
+   "key": "n18",
+   "at": 33.96,
+   "vol": 1
+  },
+  {
+   "key": "s_firecracker",
+   "at": 34.36,
+   "vol": 0.3,
+   "loop": true,
+   "len": 3
+  },
+  {
+   "key": "h08",
+   "at": 40.09,
+   "vol": 1
+  },
+  {
+   "key": "s_bulb",
+   "at": 45.19,
+   "vol": 0.6
+  },
+  {
+   "key": "n19",
+   "at": 45.49,
+   "vol": 1
+  },
+  {
+   "key": "t01",
+   "at": 48.95,
+   "vol": 1
+  },
+  {
+   "key": "m_main",
+   "at": 52.4,
+   "vol": 0.16,
+   "loop": true,
+   "fade": 1.2,
+   "len": 82.98
+  },
+  {
+   "key": "s_tick",
+   "at": 53.2,
+   "vol": 0.35,
+   "loop": true,
+   "len": 5.4
+  },
+  {
+   "key": "s_typing",
+   "at": 53.2,
+   "vol": 0.3,
+   "loop": true,
+   "len": 5.4
+  },
+  {
+   "key": "s_bubble",
+   "at": 58.9,
+   "vol": 0.6
+  },
+  {
+   "key": "n03",
+   "at": 59.6,
+   "vol": 1
+  },
+  {
+   "key": "n04",
+   "at": 61.4,
+   "vol": 1
+  },
+  {
+   "key": "n05",
+   "at": 65.07,
+   "vol": 1
+  },
+  {
+   "key": "n06",
+   "at": 68.27,
+   "vol": 1
+  },
+  {
+   "key": "a05",
+   "at": 69.07,
+   "vol": 1
+  },
+  {
+   "key": "s_bubble",
+   "at": 73.77,
+   "vol": 0.35
+  },
+  {
+   "key": "s_bubble",
+   "at": 74.52,
+   "vol": 0.35
+  },
+  {
+   "key": "s_bubble",
+   "at": 75.27,
+   "vol": 0.35
+  },
+  {
+   "key": "s_bubble",
+   "at": 76.02,
+   "vol": 0.35
+  },
+  {
+   "key": "s_bubble",
+   "at": 76.52,
+   "vol": 0.35
+  },
+  {
+   "key": "s_bubble",
+   "at": 77.02,
+   "vol": 0.35
+  },
+  {
+   "key": "s_bubble",
+   "at": 77.52,
+   "vol": 0.35
+  },
+  {
+   "key": "s_bubble",
+   "at": 77.82,
+   "vol": 0.35
+  },
+  {
+   "key": "s_bubble",
+   "at": 78.12,
+   "vol": 0.35
+  },
+  {
+   "key": "s_bubble",
+   "at": 79.07,
+   "vol": 0.5
+  },
+  {
+   "key": "s_bubble",
+   "at": 79.67,
+   "vol": 0.5
+  },
+  {
+   "key": "s_bubble",
+   "at": 80.27,
+   "vol": 0.5
+  },
+  {
+   "key": "s_pop",
+   "at": 82.27,
+   "vol": 0.5
+  },
+  {
+   "key": "n07",
+   "at": 83.27,
+   "vol": 1
+  },
+  {
+   "key": "s_ting",
+   "at": 92.83,
+   "vol": 0.6
+  },
+  {
+   "key": "s_ting",
+   "at": 95.23,
+   "vol": 0.6
+  },
+  {
+   "key": "s_scooter",
+   "at": 97.63,
+   "vol": 0.45,
+   "loop": true,
+   "len": 7.6
+  },
+  {
+   "key": "s_birds",
+   "at": 97.63,
+   "vol": 0.3,
+   "loop": true,
+   "len": 7.6
+  },
+  {
+   "key": "n08",
+   "at": 98.63,
+   "vol": 1
+  },
+  {
+   "key": "s_scooter",
+   "at": 105.23,
+   "vol": 0.3,
+   "loop": true,
+   "len": 3.4
+  },
+  {
+   "key": "s_snore",
+   "at": 105.53,
+   "vol": 0.6,
+   "loop": true,
+   "len": 3.1
+  },
+  {
+   "key": "m01",
+   "at": 109.93,
+   "vol": 1
+  },
+  {
+   "key": "a04",
+   "at": 112.16,
+   "vol": 1
+  },
+  {
+   "key": "m02",
+   "at": 113.16,
+   "vol": 1
+  },
+  {
+   "key": "m03",
+   "at": 116.6,
+   "vol": 1
+  },
+  {
+   "key": "s_drum",
+   "at": 116.6,
+   "vol": 0.9
+  },
+  {
+   "key": "s_boing",
+   "at": 118.55,
+   "vol": 0.6
+  },
+  {
+   "key": "s_ff",
+   "at": 119.3,
+   "vol": 0.5
+  },
+  {
+   "key": "n09",
+   "at": 119.7,
+   "vol": 1
+  },
+  {
+   "key": "s_cafe",
+   "at": 123.9,
+   "vol": 0.2,
+   "loop": true,
+   "len": 8
+  },
+  {
+   "key": "m04",
+   "at": 127.1,
+   "vol": 1
+  },
+  {
+   "key": "m_love",
+   "at": 135.38,
+   "vol": 0.22,
+   "loop": true,
+   "fade": 1.2,
+   "len": 9.6
+  },
+  {
+   "key": "s_ting",
+   "at": 135.98,
+   "vol": 0.5
+  },
+  {
+   "key": "s_ting",
+   "at": 137.38,
+   "vol": 0.8
+  },
+  {
+   "key": "s_pop",
+   "at": 144.98,
+   "vol": 0.8
+  },
+  {
+   "key": "m_main",
+   "at": 144.98,
+   "vol": 0.16,
+   "loop": true,
+   "fade": 1.2,
+   "len": 10.83
+  },
+  {
+   "key": "s_bubble",
+   "at": 147.38,
+   "vol": 0.6
+  },
+  {
+   "key": "a01",
+   "at": 148.98,
+   "vol": 1
+  },
+  {
+   "key": "s_cafe",
+   "at": 152.59,
+   "vol": 0.2,
+   "loop": true,
+   "len": 3
+  },
+  {
+   "key": "h01",
+   "at": 152.59,
+   "vol": 1
+  },
+  {
+   "key": "s_boss",
+   "at": 155.81,
+   "vol": 0.8
+  },
+  {
+   "key": "s_cafe",
+   "at": 161.01,
+   "vol": 0.2,
+   "loop": true,
+   "len": 6
+  },
+  {
+   "key": "m05",
+   "at": 161.01,
+   "vol": 1
+  },
+  {
+   "key": "m_main",
+   "at": 161.01,
+   "vol": 0.16,
+   "loop": true,
+   "fade": 1.2,
+   "len": 48.69
+  },
+  {
+   "key": "s_cafe",
+   "at": 166.41,
+   "vol": 0.2,
+   "loop": true,
+   "len": 10
+  },
+  {
+   "key": "h02",
+   "at": 168.01,
+   "vol": 1
+  },
+  {
+   "key": "a02",
+   "at": 170.21,
+   "vol": 1
+  },
+  {
+   "key": "h03",
+   "at": 171.81,
+   "vol": 1
+  },
+  {
+   "key": "s_bubble",
+   "at": 175.52,
+   "vol": 0.6
+  },
+  {
+   "key": "s_traffic",
+   "at": 178.02,
+   "vol": 0.55,
+   "loop": true,
+   "len": 7
+  },
+  {
+   "key": "s_scooter",
+   "at": 178.02,
+   "vol": 0.3,
+   "loop": true,
+   "len": 7
+  },
+  {
+   "key": "s_birds",
+   "at": 185.02,
+   "vol": 0.45,
+   "loop": true,
+   "len": 5
+  },
+  {
+   "key": "s_cafe",
+   "at": 190.02,
+   "vol": 0.2,
+   "loop": true,
+   "len": 6.4
+  },
+  {
+   "key": "n10",
+   "at": 190.62,
+   "vol": 1
+  },
+  {
+   "key": "n11",
+   "at": 193.51,
+   "vol": 1
+  },
+  {
+   "key": "s_cafe",
+   "at": 197.74,
+   "vol": 0.2,
+   "loop": true,
+   "len": 8.2
+  },
+  {
+   "key": "s_bubble",
+   "at": 198.14,
+   "vol": 0.5
+  },
+  {
+   "key": "s_clap",
+   "at": 199.94,
+   "vol": 0.8
+  },
+  {
+   "key": "s_snore",
+   "at": 206.24,
+   "vol": 0.6,
+   "loop": true,
+   "len": 2.5
+  },
+  {
+   "key": "n12",
+   "at": 206.34,
+   "vol": 1
+  },
+  {
+   "key": "s_dream",
+   "at": 209.7,
+   "vol": 0.7
+  },
+  {
+   "key": "m_love",
+   "at": 209.7,
+   "vol": 0.22,
+   "loop": true,
+   "fade": 1.2,
+   "len": 6.4
+  },
+  {
+   "key": "n13",
+   "at": 210.3,
+   "vol": 1
+  },
+  {
+   "key": "s_pop",
+   "at": 216.1,
+   "vol": 0.6
+  },
+  {
+   "key": "m_main",
+   "at": 216.1,
+   "vol": 0.16,
+   "loop": true,
+   "fade": 1.2,
+   "len": 2.3
+  },
+  {
+   "key": "s_tick",
+   "at": 218.4,
+   "vol": 0.5,
+   "loop": true,
+   "len": 15
+  },
+  {
+   "key": "h04",
+   "at": 218.4,
+   "vol": 1
+  },
+  {
+   "key": "s_typing",
+   "at": 218.8,
+   "vol": 0.4,
+   "loop": true,
+   "len": 1.6
+  },
+  {
+   "key": "s_typing",
+   "at": 221.4,
+   "vol": 0.4,
+   "loop": true,
+   "len": 1.6
+  },
+  {
+   "key": "h05",
+   "at": 221.4,
+   "vol": 1
+  },
+  {
+   "key": "h06",
+   "at": 223.8,
+   "vol": 1
+  },
+  {
+   "key": "m_main",
+   "at": 233.9,
+   "vol": 0.14,
+   "loop": true,
+   "fade": 1.2,
+   "len": 29.75
+  },
+  {
+   "key": "s_notify",
+   "at": 234,
+   "vol": 0.8
+  },
+  {
+   "key": "a03",
+   "at": 236.3,
+   "vol": 1
+  },
+  {
+   "key": "s_pop",
+   "at": 239.3,
+   "vol": 0.7
+  },
+  {
+   "key": "m06",
+   "at": 242.3,
+   "vol": 1
+  },
+  {
+   "key": "h07",
+   "at": 244.16,
+   "vol": 1
+  },
+  {
+   "key": "m07",
+   "at": 247.38,
+   "vol": 1
+  },
+  {
+   "key": "s_ring",
+   "at": 249.52,
+   "vol": 0.7,
+   "loop": true,
+   "len": 1.8
+  },
+  {
+   "key": "s_ring",
+   "at": 251.62,
+   "vol": 0.7,
+   "loop": true,
+   "len": 1.8
+  },
+  {
+   "key": "m08",
+   "at": 253.72,
+   "vol": 1
+  },
+  {
+   "key": "s_typing",
+   "at": 260.65,
+   "vol": 0.5,
+   "loop": true,
+   "len": 1.5
+  },
+  {
+   "key": "s_ting",
+   "at": 262.65,
+   "vol": 0.6
+  },
+  {
+   "key": "m_love",
+   "at": 263.65,
+   "vol": 0.2,
+   "loop": true,
+   "fade": 1.2,
+   "len": 18.41
+  },
+  {
+   "key": "s_bubble",
+   "at": 263.85,
+   "vol": 0.5
+  },
+  {
+   "key": "s_bubble",
+   "at": 264.65,
+   "vol": 0.5
+  },
+  {
+   "key": "s_bubble",
+   "at": 265.35,
+   "vol": 0.5
+  },
+  {
+   "key": "s_bubble",
+   "at": 265.95,
+   "vol": 0.5
+  },
+  {
+   "key": "s_bubble",
+   "at": 266.45,
+   "vol": 0.5
+  },
+  {
+   "key": "s_bubble",
+   "at": 266.85,
+   "vol": 0.5
+  },
+  {
+   "key": "s_bubble",
+   "at": 267.85,
+   "vol": 0.5
+  },
+  {
+   "key": "s_bubble",
+   "at": 268.85,
+   "vol": 0.5
+  },
+  {
+   "key": "n14",
+   "at": 274.75,
+   "vol": 1
+  }
+ ]
+}

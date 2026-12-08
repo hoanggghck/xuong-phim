@@ -2,7 +2,7 @@ import { shade } from '../../math.js';
 import type { Ctx } from '../../render/platform.js';
 import type { Part } from '../../rig/types.js';
 import type { DrawContext } from '../types.js';
-import { drawAnimalEars, drawHat, drawLongNose, drawOveralls, drawHeadMarkings, drawHeadphones, drawHoodie, drawAviatorCollar, drawAviatorJacket, drawPirateCollar, drawPirateCoat, drawProp, drawSnout } from './extras.js';
+import { drawAnimalEars, drawHat, drawLongNose, drawApron, drawOveralls, drawHeadMarkings, drawHeadphones, drawHoodie, drawAviatorCollar, drawAviatorJacket, drawPirateCollar, drawPirateCoat, drawProp, drawSnout } from './extras.js';
 import { fillStroke, outline, P, stroke } from './ink.js';
 import { BODY_H, HAND_R, INK, TALL_LIFT } from './rig.js';
 
@@ -58,6 +58,9 @@ const drawBody = (ctx: Ctx, c: DrawContext) => {
       break;
     case 'overalls':
       drawOveralls(ctx, c);
+      break;
+    case 'apron':
+      drawApron(ctx, c);
       break;
     case 'jacket':
       ctx.fillStyle = shade(shirt, 0.18);
@@ -187,6 +190,8 @@ const HAIR_FRONT: Record<string, string> = {
   bob: 'M-30 -100 C-36 -138 14 -146 32 -116 C24 -114 14 -118 8 -124 C0 -114 -14 -112 -20 -104 L-22 -86 L-30 -88 Z',
   spiky: 'M-30 -100 L-34 -122 L-22 -120 L-20 -138 L-8 -128 L0 -144 L8 -128 L18 -140 L20 -124 L32 -128 L30 -112 C22 -118 14 -120 8 -116 C2 -122 -12 -120 -18 -110 C-22 -108 -26 -104 -27 -96 Z',
   bun: 'M-30 -98 C-36 -140 14 -146 32 -114 C24 -118 16 -120 8 -116 C2 -124 -12 -122 -18 -112 C-22 -110 -26 -106 -27 -96 Z',
+  // Short fringe with a lopsided ponytail (the tail is in HAIR_BACK).
+  sidetail: 'M-30 -98 C-36 -140 14 -146 32 -114 C24 -118 16 -120 8 -116 C2 -124 -12 -122 -18 -112 C-22 -110 -26 -106 -27 -96 Z',
   // Close crop: a thin cap that follows the skull.
   buzz: 'M-29 -100 C-33 -134 12 -140 31 -118 C20 -122 6 -124 -6 -122 C-16 -120 -22 -112 -26 -98 Z',
   // Side part with a fringe swept toward the face.
@@ -240,6 +245,7 @@ const HAIR_BACK: Record<string, string> = {
   long: 'M-27 -112 C-36 -84 -34 -62 -26 -50 L-4 -54 C-10 -70 -14 -90 -14 -106 Z',
   bob: 'M-27 -112 C-37 -96 -36 -82 -31 -74 L-10 -76 C-13 -88 -14 -98 -14 -106 Z',
   bun: 'M-14 -124 m-13 0 a13 13 0 1 0 26 0 a13 13 0 1 0 -26 0 Z',
+  sidetail: 'M-16 -128 C-34 -154 -62 -138 -60 -108 C-59 -98 -54 -90 -48 -86 C-50 -100 -42 -110 -22 -114 Z',
   curly: CURLY_BACK,
 };
 
@@ -414,6 +420,8 @@ export const drawPegPart = (ctx: Ctx, part: Part, c: DrawContext): void => {
       drawBody(ctx, c);
       return;
     case 'hand':
+      // The back hand is the part drawn behind the body (z 0).
+      if (c.def.hideHand === (part.z === 0 ? 'back' : 'front')) return;
       ctx.beginPath();
       ctx.arc(0, 0, HAND_R, 0, Math.PI * 2);
       ctx.fillStyle = colors.skin;

@@ -397,6 +397,23 @@ export const drawOveralls = (ctx: Ctx, c: DrawContext) => {
   }
 };
 
+/**
+ * Kitchen apron in the accent colour over the shirt (inside the body clip): neck strap, bib and a
+ * skirt with a pocket. From behind only the waist tie and its bow show.
+ */
+export const drawApron = (ctx: Ctx, c: DrawContext) => {
+  const { accent } = c.def.colors;
+  if (c.face.back) {
+    inkedLine(ctx, 'M-40 -34 H40', 4, accent);
+    fillStroke(ctx, P('M0 -34 L-14 -42 L-14 -26 Z M0 -34 L14 -42 L14 -26 Z'), accent);
+    return;
+  }
+  inkedLine(ctx, 'M-6 -54 L-12 -68 M20 -54 L25 -68', 4, accent);
+  fillStroke(ctx, P('M-8 -56 L22 -56 L26 -36 L38 -34 L40 -6 L-24 -6 L-20 -34 L-12 -36 Z'), accent);
+  inkedLine(ctx, 'M-44 -33 L-19 -34', 4, accent);
+  fillStroke(ctx, P('M-4 -27 H20 V-14 Q8 -10 -4 -14 Z'), shade(accent, -0.3));
+};
+
 /** Hood bunched at the neck, drawstrings and the chest print (unmirrored when facing left). */
 export const drawHoodie = (ctx: Ctx, c: DrawContext) => {
   const { shirt } = c.def.colors;
@@ -595,6 +612,75 @@ export const drawProp = (ctx: Ctx, c: DrawContext) => {
       }
       return;
     }
+    case 'stick':
+      // A twig held up like a sword.
+      inkedLine(ctx, 'M0 14 L4 -54 M3 -30 L14 -42', 4, '#8a5a2b');
+      fillStroke(ctx, P('M14 -42 Q26 -50 28 -40 Q20 -34 14 -42 Z'), '#79bf6a');
+      return;
+    case 'snake': {
+      // Held by the middle: the head rises on one side, the tail hangs on the other.
+      inkedLine(ctx, 'M22 -22 C32 -10 18 -2 4 0 C-14 4 -20 18 -8 26 C6 34 4 46 -6 54', 7, '#6fb35f');
+      fillStroke(ctx, P('M14 -26 C14 -38 34 -38 35 -26 C35 -18 18 -16 14 -26 Z'), '#6fb35f');
+      ctx.beginPath();
+      ctx.arc(27, -29, 2.2, 0, Math.PI * 2);
+      ctx.fillStyle = '#262626';
+      ctx.fill();
+      stroke(ctx, 'M34 -24 L43 -22 M43 -22 L47 -25 M43 -22 L47 -19', 1.8, '#e0304a');
+      return;
+    }
+    case 'brush':
+      // Paintbrush pointing down at the work, colour on the tip.
+      inkedLine(ctx, 'M-2 -20 L8 10', 3, '#c98b5a');
+      fillStroke(ctx, P('M5 10 L11 8 L13 19 Z'), c.def.colors.prop);
+      return;
+    case 'chopsticks':
+      // A dumpling pinched between two chopsticks.
+      inkedLine(ctx, 'M-2 4 L22 -10 M-1 -2 L22 -14', 2, '#c0392b');
+      fillStroke(ctx, P('M16 -14 C18 -24 34 -24 35 -13 C32 -7 20 -7 16 -14 Z'), '#fff3dc');
+      stroke(ctx, 'M21 -19 L23 -14 M26 -20 L26 -15 M31 -19 L29 -14', 1.4, '#c9b48a');
+      return;
+    case 'spatula':
+      inkedLine(ctx, 'M-4 -8 L20 14', 3.4, '#8a5a2b');
+      fillStroke(ctx, P('M18 10 L24 8 L36 20 L26 30 L16 18 Z'), '#9aa3b0');
+      return;
+    case 'barechopsticks':
+      inkedLine(ctx, 'M-2 4 L26 -8 M-1 -2 L26 -12', 2, '#c0392b');
+      return;
+    case 'meat':
+      // A glazed slice of meat pinched between two chopsticks.
+      inkedLine(ctx, 'M-2 4 L22 -8 M-1 -2 L22 -14', 2, '#c0392b');
+      fillStroke(ctx, P('M16 -18 L34 -20 L36 -6 L18 -4 Z'), '#a8603a');
+      stroke(ctx, 'M18 -9 L35 -11', 2.4, '#f0cfa0');
+      return;
+    case 'popcorn':
+      fillStroke(ctx, P('M-13 -16 L13 -16 L9 14 L-9 14 Z'), '#ffffff');
+      fillStroke(ctx, P('M-7 -16 L-1 -16 L-1 14 L-5 14 Z M5 -16 L10 -16 L7 14 L3 14 Z'), '#e0504a');
+      for (const [x, y] of [[-9, -18], [-2, -21], [6, -20], [11, -17], [2, -26]] as const) {
+        ctx.beginPath();
+        ctx.arc(x, y, 5, 0, Math.PI * 2);
+        ctx.fillStyle = '#fff1b8';
+        ctx.fill();
+        outline(ctx, 1.4);
+        ctx.stroke();
+      }
+      return;
+    case 'coffee':
+      // A white mug of coffee with its handle toward the hand.
+      stroke(ctx, 'M-9 -14 q-9 1 -8 8 q1 6 9 4', 3);
+      fillStroke(ctx, P('M-10 -20 L14 -20 L11 6 L-7 6 Z'), '#ffffff');
+      fillStroke(ctx, P('M-10 -20 Q2 -25 14 -20 Q2 -15 -10 -20 Z'), '#7a4a2e');
+      return;
+    case 'bun':
+      // A round baked bun with a shiny top.
+      fillStroke(ctx, P('M-15 -8 C-16 -28 18 -28 17 -8 C14 -2 -12 -2 -15 -8 Z'), '#e0a050');
+      stroke(ctx, 'M-8 -15 Q-4 -20 2 -20', 2.4, '#f6d08a');
+      return;
+    case 'fork':
+      // A fork with a twirl of spaghetti on it.
+      inkedLine(ctx, 'M0 8 L2 -22', 2.6, '#c9ced6');
+      fillStroke(ctx, P('M-9 -26 C-11 -38 15 -38 13 -26 C13 -18 -7 -18 -9 -26 Z'), '#f2cf6a');
+      stroke(ctx, 'M-7 -29 Q2 -25 11 -29 M-7 -24 Q2 -20 11 -24 M6 -20 Q10 -12 5 -8', 1.6, '#c98f2e');
+      return;
     case 'boba':
       inkedLine(ctx, 'M3 -18 L8 -34', 2.6, '#f2994a');
       fillStroke(ctx, P('M-10 -18 L10 -18 L7 10 L-7 10 Z'), '#ead7b8');

@@ -13,6 +13,9 @@ export interface RenderOptions {
   onProgress?: (frame: number, total: number) => void;
   /** x264 quality, lower is better (18–28 typical). */
   crf?: number;
+  /** Render only this part of the timeline, in seconds. */
+  from?: number;
+  to?: number;
 }
 
 const toScene = (input: Script | CompiledScene): CompiledScene =>
@@ -35,7 +38,8 @@ export const renderVideo = async (
 ): Promise<void> => {
   const scene = toScene(input);
   const { width, height, fps } = scene.script.video;
-  const total = Math.max(1, Math.round(scene.duration * fps));
+  const first = Math.round((options.from ?? 0) * fps);
+  const total = Math.max(1, Math.round(Math.min(options.to ?? scene.duration, scene.duration) * fps) - first);
   if (!ffmpegPath) throw new Error('FFmpeg binary not found (ffmpeg-static)');
   await mkdir(dirname(outFile), { recursive: true });
 
@@ -59,7 +63,7 @@ export const renderVideo = async (
 
   const { ctx } = createNodeCanvas(width, height);
   for (let i = 0; i < total; i++) {
-    drawFrame(ctx, scene, evaluate(scene, i / fps));
+    drawFrame(ctx, scene, evaluate(scene, (first + i) / fps));
     const pixels = ctx.getImageData(0, 0, width, height).data;
     if (!ff.stdin.write(pixels)) await new Promise((r) => ff.stdin.once('drain', r));
     options.onProgress?.(i + 1, total);

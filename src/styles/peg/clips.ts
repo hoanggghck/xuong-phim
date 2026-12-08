@@ -86,6 +86,39 @@ export const pegClips: Record<string, Clip> = {
     handB: { y: [[0, 2], [1, 2]] },
   }),
 
+  // Both hands over the ears: the front hand on the near ear, the back one past the far cheek.
+  coverEars: loop('coverEars', 1, {
+    handF: { x: [[0, -55], [1, -55]], y: [[0, -58], [0.5, -59], [1, -58]] },
+    handB: { x: [[0, 61], [1, 61]], y: [[0, -54], [0.5, -55], [1, -54]] },
+  }),
+
+  // Arms folded over the chest.
+  crossArms: loop('crossArms', 2, {
+    handF: { x: [[0, -26], [1, -26]], y: [[0, -14], [0.5, -16], [1, -14]] },
+    handB: { x: [[0, 26], [1, 26]], y: [[0, -20], [0.5, -22], [1, -20]] },
+    head: { rot: [[0, -4], [1, -4]] },
+  }),
+
+  // Front hand brings what it holds up to the mouth.
+  eat: loop('eat', 1, {
+    handF: { x: [[0, -32], [1, -32]], y: [[0, -40], [0.5, -42], [1, -40]] },
+    head: { rot: [[0, 3], [1, 3]] },
+  }),
+
+  // Front hand slides slowly forward (2.4 s) around someone in front, and stays there.
+  hug: loop('hug', 40, {
+    handF: { x: [[0, 0], [0.06, 42], [1, 42]], y: [[0, 0], [0.03, -8], [0.06, -2], [1, -2]] },
+    handB: { x: [[0, 0], [0.06, 34], [1, 34]] },
+    head: { x: [[0, 0], [0.06, 5], [1, 5]] },
+  }),
+
+  // Both hands thrown up and held there (for a freeze frame).
+  hooray: loop('hooray', 1, {
+    handF: { x: [[0, 14], [1, 14]], y: [[0, -86], [1, -86]] },
+    handB: { x: [[0, -12], [1, -12]], y: [[0, -86], [1, -86]] },
+    head: { rot: [[0, -8], [1, -8]] },
+  }),
+
   // Haki release: fists pulled down to the hips, body squashed and shaking with power.
   haki: loop('haki', 0.24, {
     root: { x: [[0, 0], [0.25, 1.6], [0.5, -1.2], [0.75, 1], [1, 0]] },

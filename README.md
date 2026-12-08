@@ -55,14 +55,16 @@ characters:
     facing: right                          # left | right
     build: round                           # slim | regular | round | chubby | tall (body shape; the head never changes)
     glasses: square                        # false | true (round) | round | square | oval | sun
-    hair: buzz                             # short | long | spiky | bun | buzz | side | tuft | curly | bald
-    outfit: jacket                         # plain | jacket | belted | dress | hoodie | suit | pirate | aviator | overalls | plaid (checked shirt)
+    hair: buzz                             # short | long | spiky | bun | buzz | side | tuft | curly | bald | bob | sidetail
+    outfit: jacket                         # plain | jacket | belted | dress | hoodie | suit | pirate | aviator | overalls | plaid (checked shirt) | apron (accent colour)
     print: "FE\n</>"                       # hoodie chest print
     species: human                         # human | pig | ox | mouse | cat | tiger | snake | chicken (peg: ears/comb, snout/beak)
     nose: normal                           # normal | long (peg: long straight nose)
     hat: none                              # none | cap (worn backwards) | pilot | headband | pirate (tricorn) | goggles
     headphones: false
-    holding: none                          # none | laptop | bag | boba | slingshot (front hand)
+    shadow: true                           # false drops the ground shadow (a carried character)
+    depthShift: 0                          # added to the feet line when sorting with others
+    holding: none                          # none | laptop | bag | boba | slingshot | stick | snake | fork | brush | chopsticks | popcorn | bun | coffee | spatula | barechopsticks | meat (front hand)
     expression: neutral
     colors: { skin: "#b9784f", hair: "#1f1a17", shirt: "#3d6fb6", pants: "#2b2f3a" }
     # also: hat (hat/headband/headphones), accent (cat patches), prop (laptop/bag logo)
@@ -92,7 +94,7 @@ Movement actions of one character are applied in list order.
 | `walk`, `run` | `to` (x or `{x, y}`), `speed?`, `duration?`          | turns toward the target; cycle phase follows distance |
 | `move`        | `to {x?, y?}`, `duration`, `easing`                  | slide without walking |
 | `jump`        | `duration` (1.1), `to?` (landing x)                  | |
-| `wave` `nod` `shakeHead` `cheer` `think` `gesture` `sit` `tremble` `startle` | `duration` (2) | blended over the base pose; `startle` plays once |
+| `wave` `nod` `shakeHead` `cheer` `think` `gesture` `sit` `tremble` `startle` `coverEars` `eat` `hug` (peg) | `duration` (2) | blended over the base pose; `startle` plays once |
 | `turn`        | `facing?` (`left`, `right`, `away`)                  | flips when omitted; `away` shows the back (peg) |
 | `expression`  | `value`, `duration?` (reverts after)                 | neutral, happy, sad, angry, surprised, scared, thinking, wink, fierce |
 | `say`         | `text`, `duration?`, `gesture?`                      | speech bubble + mouth flap; duration from text length |
@@ -106,6 +108,7 @@ Peg expressions carry symbols: angry = red vein mark, sad = tear, scared = purpl
 Easing: `linear`, `easeIn`, `easeOut`, `easeInOut`, `backOut`, `bounceOut`.
 Backdrop shapes: `rect`, `circle`, `ellipse`, `polygon`, `tree`, `cloud`, `bush` (`size`, `rustle: [[start, end], ...]` shakes the leaves), `text`. Inked styles outline them unless a `stroke` is given.
 Give a shape `depth` (a feet-line y) to make it a prop that sorts with the characters — e.g. a table at `depth: 470` hides the lower bodies of people seated behind it (feet at 467) but is hidden by people in front (feet at 677). See `examples/seating.yaml`.
+Give a shape `drift: { at, for, dx, dy, easing, loop }` to slide it smoothly (`loop` repeats it, e.g. for scrolling scenery).
 Give a shape `when: [[start, end], ...]` (seconds) to draw it only inside those windows — e.g. a code screen laid over a movie screen while someone Alt+Tabs.
 
 ## Library use
