@@ -1,634 +1,39 @@
 // "Chuyện tình Hoàng & Vân", Tập 1: Mẹ dắt đi xem mắt.
 // Usage: node series/chuyen-tinh-hoang-van/episodes/tap-1.gen.mjs
-// Self-contained: written before the kit existed, so it keeps its own copy of the helpers.
-// Same layout as dung-nhu-hieu-om.gen.mjs: each location is a "set" stacked vertically in the world
-// (y offset = index * GAP) with its own copies of the cast; the camera cuts between sets.
-// Close-ups that are pure graphics (phone screens, map, chat) live on one horizontal card row.
+// Each location is a "set" stacked vertically in the world (y offset = index * GAP) with its own copies of the cast;
+// the camera cuts between sets. Close-ups that are pure graphics (phone screens, map, chat) live on one card row.
 // Narration is burned in as subtitles laid over the current shot.
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import {
+  A, actions, backdrop, bar, bed, book, burst, cafeChair, cafeRoom, cafeTable, calc, card, cardRow, castIn, circle,
+  clip, clockFace, cloud, codeLines, cue, cut, cycle, ellipse, expr, H, heart, hoangRoom, hold, HROOM, HS, INK, inSet,
+  italianRoom, italianTable, jitter, laptopIcon, loadAudio, loopSet, mark, MHS, MIRROR, mirrorRoom, musicBed, MVS,
+  nameCard, narrate, newSet, pan, PANELS, phone, pinkSet, poly, pop, r2, rect, say, school, scooter, screenRect,
+  setCam, sets, sfx, SHIRTS, showCard, sparkle, streetScroll, sub, T, text, thoughtFrame, tree, vanRoom, VBED, VOICE,
+  voiced, VS, W, woodSofa, writeFilm,
+} from '../kit/index.mjs';
+import * as nhaHoang from '../kit/places/nha-hoang.mjs';
+import * as nhaVan from '../kit/places/nha-van.mjs';
 
-const SERIES = join(dirname(fileURLToPath(import.meta.url)), '..');
-const OUT = join(SERIES, 'episodes/tap-1.yaml');
-const W = 1280, H = 720, GAP = 1000, CARD_STEP = 1400;
-
-const backdrop = [];
-let CUR = 0; // y offset of the set being drawn into (depths are set-relative)
-const characters = [];
-const actions = [];
-const r2 = (n) => Math.round(n * 100) / 100;
-
-// ---------- shape helpers (absolute coords; o.depth is set-relative) ----------
-const push = (shape, o = {}) => {
-  if (!o.ink && shape.stroke === undefined) { shape.stroke = o.stroke ?? shape.fill; shape.lineWidth = o.lw ?? 0.5; }
-  if (o.ink && o.stroke) { shape.stroke = o.stroke; shape.lineWidth = o.lw ?? 2; }
-  if (o.depth !== undefined) shape.depth = o.depth + CUR;
-  if (o.opacity !== undefined) shape.opacity = o.opacity;
-  if (o.when) shape.when = o.when.map(([a, b]) => [r2(a), r2(b)]);
-  backdrop.push(shape);
-  return shape;
-};
-const rect = (x, y, w, h, fill, o = {}) => push({ type: 'rect', x: r2(x), y: r2(y), w: r2(w), h: r2(h), r: o.r ?? 0, fill }, o);
-const poly = (points, fill, o = {}) => push({ type: 'polygon', points: points.map(([a, b]) => [r2(a), r2(b)]), fill }, o);
-const circle = (x, y, r, fill, o = {}) => push({ type: 'circle', x: r2(x), y: r2(y), r: r2(r), fill }, o);
-const ellipse = (x, y, rx, ry, fill, o = {}) => push({ type: 'ellipse', x: r2(x), y: r2(y), rx: r2(rx), ry: r2(ry), fill }, o);
-const text = (x, y, t, size, fill, o = {}) => {
-  const s = { type: 'text', x: r2(x), y: r2(y), text: t, size: r2(size), fill, align: o.align ?? 'center' };
-  if (o.outline) { s.stroke = o.outline; s.lineWidth = o.olw ?? Math.max(2, size / 8); }
-  return push(s, { ...o, ink: true, stroke: undefined });
-};
-const cloud = (x, y, size, fill, o = {}) => push({ type: 'cloud', x, y, size, fill }, { ink: true, ...o });
-
-// ---------- colour + outline helpers for the props ----------
-const INK = '#262626';
-// amount > 0 darkens, < 0 lightens (same rule as src/math.ts shade()).
-const tint = (hex, amount) => {
-  const n = parseInt(hex.slice(1), 16);
-  const ch = (s) => { const c = (n >> s) & 255; return Math.round(amount >= 0 ? c * (1 - amount) : c + (255 - c) * -amount); };
-  return '#' + [16, 8, 0].map((s) => ch(s).toString(16).padStart(2, '0')).join('');
-};
-// A group of blobs with one clean ink silhouette: ink pass (r + w), then the fill pass.
-const blobs = (list, fill, o = {}, w = 3) => {
-  for (const [x, y, r] of list) circle(x, y, r + w, INK, o);
-  for (const [x, y, r] of list) circle(x, y, r, fill, o);
-};
-
-// Leafy tree: tapered trunk with two branches, a three-tone crown with highlights and leaf ticks.
-const tree = (x, y, k, fill = '#79bf6a', o = {}) => {
-  const bark = '#8a5a3a';
-  poly([[x - 11 * k, y], [x - 7 * k, y - 60 * k], [x - 26 * k, y - 96 * k], [x - 20 * k, y - 100 * k], [x - 3 * k, y - 76 * k],
-    [x + 2 * k, y - 104 * k], [x + 9 * k, y - 104 * k], [x + 7 * k, y - 70 * k], [x + 24 * k, y - 92 * k], [x + 29 * k, y - 87 * k],
-    [x + 8 * k, y - 52 * k], [x + 12 * k, y], [x + 20 * k, y + 4 * k], [x - 20 * k, y + 4 * k]], bark, { ink: true, stroke: INK, lw: 1.6, ...o });
-  bar(x + 3 * k, y - 8 * k, 26 * k, 2 * k, 2, tint(bark, 0.3), o);
-  bar(x - 4 * k, y - 30 * k, 18 * k, 2 * k, -4, tint(bark, 0.3), o);
-  const crown = [[0, -150, 46], [-40, -128, 36], [40, -128, 36], [-26, -100, 32], [26, -100, 32], [0, -112, 40], [-58, -104, 24], [58, -104, 24]];
-  const at = (l, dx = 0, dy = 0, kr = 1) => l.map(([cx, cy, r]) => [x + (cx + dx) * k, y + (cy + dy) * k, r * k * kr]);
-  blobs(at(crown), tint(fill, 0.22), o, 2.6);
-  for (const [cx, cy, r] of at(crown, -5, -6, 0.82)) circle(cx, cy, r, fill, o);
-  for (const [cx, cy, r] of at([[-8, -166, 20], [-48, -140, 14], [30, -144, 15], [-30, -112, 12]])) circle(cx, cy, r, tint(fill, -0.35), o);
-  for (const [dx, dy] of [[-20, -134], [16, -120], [44, -112], [-50, -110], [4, -96], [-10, -150], [26, -160]]) {
-    poly([[x + (dx - 5) * k, y + (dy - 3) * k], [x + dx * k, y + (dy + 2) * k], [x + (dx + 5) * k, y + (dy - 3) * k], [x + dx * k, y + dy * k]], tint(fill, 0.38), o);
-  }
-  if (o.fruit) for (const [dx, dy] of [[-30, -120], [22, -136], [44, -100], [-6, -100]]) circle(x + dx * k, y + dy * k, 5 * k, o.fruit, { ink: true, stroke: INK, lw: 1, ...o });
-};
-// Ground-hugging leafy bush with the same three-tone treatment.
-const bush = (x, y, k, fill = '#6fb35f', o = {}) => {
-  const l = [[-46, -22, 26], [-20, -44, 32], [14, -52, 34], [44, -36, 28], [62, -16, 20], [0, -24, 36], [-62, -12, 18]];
-  const at = (dx = 0, dy = 0, kr = 1) => l.map(([cx, cy, r]) => [x + (cx + dx) * k, y + (cy + dy) * k, r * k * kr]);
-  blobs(at(), tint(fill, 0.22), o, 2.6);
-  for (const [cx, cy, r] of at(-4, -5, 0.8)) circle(cx, cy, r, fill, o);
-  for (const [dx, dy, r] of [[-22, -56, 12], [10, -66, 14], [-48, -32, 9]]) circle(x + dx * k, y + dy * k, r * k, tint(fill, -0.35), o);
-  rect(x - 80 * k, y, 160 * k, 6 * k, tint(fill, 0.3), { r: 3, ...o });
-};
-// Potted plant standing on a floor line.
-const pottedPlant = (x, y, k, o = {}) => {
-  bush(x, y - 46 * k, 0.62 * k, '#6fb35f', o);
-  poly([[x - 30 * k, y - 50 * k], [x + 30 * k, y - 50 * k], [x + 22 * k, y], [x - 22 * k, y]], '#d98c62', { ink: true, stroke: INK, lw: 1.6, ...o });
-  rect(x - 34 * k, y - 58 * k, 68 * k, 12 * k, '#e9a37a', { r: 3 * k, ink: true, stroke: INK, lw: 1.6, ...o });
-  bar(x - 16 * k, y - 40 * k, 30 * k, 3 * k, 175, tint('#d98c62', -0.3), o);
-};
-
-// A thin bar from (x,y) at angle deg (0 = up, clockwise).
-const bar = (x, y, len, w, deg, fill, o = {}) => {
-  const a = (deg * Math.PI) / 180, dx = Math.sin(a), dy = -Math.cos(a), nx = -dy * (w / 2), ny = dx * (w / 2);
-  poly([[x + nx, y + ny], [x + dx * len + nx, y + dy * len + ny], [x + dx * len - nx, y + dy * len - ny], [x - nx, y - ny]], fill, o);
-};
-const heart = (x, y, s, fill, o = {}) => {
-  const pts = [];
-  for (let i = 0; i < 24; i++) {
-    const t = (i / 24) * Math.PI * 2;
-    pts.push([x + (16 * Math.sin(t) ** 3 * s) / 16, y - ((13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * s) / 16]);
-  }
-  poly(pts, fill, { ink: true, ...o });
-};
-const sparkle = (x, y, s, fill, o = {}) =>
-  poly([[x, y - s], [x + s * 0.22, y - s * 0.22], [x + s, y], [x + s * 0.22, y + s * 0.22], [x, y + s], [x - s * 0.22, y + s * 0.22], [x - s, y], [x - s * 0.22, y - s * 0.22]], fill, o);
-const burst = (x, y, r, fill, o = {}) => {
-  const pts = [];
-  for (let i = 0; i < 20; i++) { const a = (i * Math.PI) / 10, rr = i % 2 ? r * 0.62 : r; pts.push([x + Math.sin(a) * rr, y - Math.cos(a) * rr]); }
-  poly(pts, fill, { ink: true, ...o });
-};
-const clockFace = (cx, cy, r, h, m, o = {}) => {
-  circle(cx, cy, r, o.face ?? '#ffffff', { ink: true, ...o });
-  for (let i = 0; i < 12; i++) bar(cx + Math.sin((i * Math.PI) / 6) * r * 0.82, cy - Math.cos((i * Math.PI) / 6) * r * 0.82, r * 0.1, r * 0.05, i * 30, '#3a3a3a', o);
-  bar(cx, cy, r * 0.5, r * 0.09, ((h % 12) + m / 60) * 30, '#3a3a3a', o);
-  bar(cx, cy, r * 0.75, r * 0.06, m * 6, o.hand ?? '#3a3a3a', o);
-  circle(cx, cy, r * 0.07, '#e0645a', o);
-};
-// Windows of a looping flip-book: phase k of n, each phase lasting `step` seconds, between a and b.
-const cycle = (a, b, step, n, k) => {
-  const out = [];
-  for (let t = a + k * step; t < b; t += n * step) out.push([t, Math.min(b, t + step)]);
-  return out;
-};
-// Shake: n alternating offsets between a and b.
-const jitter = (a, b, step) => [cycle(a, b, step, 2, 0), cycle(a, b, step, 2, 1)];
-const phone = (x, y, w, h, o = {}) => {
-  rect(x, y, w, h, '#2b2d33', { r: w * 0.14, ink: true, ...o });
-  rect(x + w * 0.07, y + h * 0.08, w * 0.86, h * 0.84, o.screen ?? '#f4f7fb', { r: w * 0.06, ...o });
-};
-const calc = (x, y, s, o = {}) => {
-  rect(x - 22 * s, y - 30 * s, 44 * s, 60 * s, '#8fa3b8', { r: 6 * s, ink: true, ...o });
-  rect(x - 16 * s, y - 24 * s, 32 * s, 14 * s, '#dff3d8', { r: 2 * s, ...o });
-  for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) rect(x - 15 * s + c * 11 * s, y - 4 * s + r * 10 * s, 8 * s, 7 * s, '#f6f1e4', { r: 1, ...o });
-};
-const book = (x, y, s, o = {}) => {
-  rect(x - 26 * s, y - 20 * s, 52 * s, 40 * s, '#f2c94c', { r: 3, ink: true, ...o });
-  rect(x - 1.5 * s, y - 20 * s, 3 * s, 40 * s, '#b38a1e', o);
-  for (let i = 0; i < 3; i++) { rect(x - 20 * s, y - 10 * s + i * 9 * s, 14 * s, 2.5 * s, '#8a6a1e', o); rect(x + 6 * s, y - 10 * s + i * 9 * s, 14 * s, 2.5 * s, '#8a6a1e', o); }
-};
-const laptopIcon = (x, y, s, o = {}) => {
-  rect(x - 30 * s, y - 26 * s, 60 * s, 38 * s, '#2a2f3a', { r: 4 * s, ink: true, ...o });
-  rect(x - 25 * s, y - 21 * s, 50 * s, 28 * s, '#1e2430', o);
-  text(x, y - 7 * s, '</>', 16 * s, '#61afef', o);
-  poly([[x - 38 * s, y + 12 * s], [x + 38 * s, y + 12 * s], [x + 32 * s, y + 20 * s], [x - 32 * s, y + 20 * s]], '#9aa3b0', { ink: true, ...o });
-};
-const codeLines = (x, y, w, h, o = {}) => {
-  rect(x, y, w, h, '#1e2430', o);
-  const cols = ['#c678dd', '#61afef', '#98c379', '#e5c07b', '#e06c75'];
-  const step = Math.max(6, h / 9);
-  for (let i = 0; i < Math.floor(h / step) - 1; i++) rect(x + 4 + (i % 4) * (w / 14), y + 4 + i * step, w * (0.25 + ((i * 37) % 45) / 100), step * 0.45, cols[i % cols.length], { r: 1, ...o });
-};
-
-// ---------- cast ----------
-const BASE = {
-  hoang: { build: 'round', hair: 'side', glasses: 'square', outfit: 'plaid',
-           colors: { skin: '#f2c9a0', hair: '#b8864a', shirt: '#d9413a', pants: '#3f6296' } },
-  van: { build: 'slim', hair: 'long', glasses: 'round', outfit: 'dress',
-         colors: { skin: '#fde4d4', hair: '#2b1e19', shirt: '#f7b9c9', pants: '#e894ac' } },
-  vanYoung: { build: 'slim', hair: 'long', outfit: 'dress',
-              colors: { skin: '#fde4d4', hair: '#2b1e19', shirt: '#ffffff', pants: '#dfe7f5' } },
-  meH: { build: 'regular', hair: 'long', outfit: 'dress',
-         colors: { skin: '#f3cfae', hair: '#2b1e19', shirt: '#6fb5a0', pants: '#3f7f6c' } },
-  meV: { build: 'regular', hair: 'bob', outfit: 'jacket',
-         colors: { skin: '#f3cdb0', hair: '#2b1e19', shirt: '#a37fc9', pants: '#4a3d63' } },
-  boH: { build: 'slim', hair: 'buzz', outfit: 'plain',
-         colors: { skin: '#e9b98f', hair: '#3a3a3a', shirt: '#6b8fb5', pants: '#3a4352' } },
-  chu: { build: 'round', hair: 'short', outfit: 'plain',
-         colors: { skin: '#e9b98f', hair: '#2b2b2b', shirt: '#9fc5e8', pants: '#4a5a78' } },
-  thim: { build: 'round', hair: 'curly', outfit: 'dress',
-          colors: { skin: '#f0c39c', hair: '#2b1e19', shirt: '#e8706a', pants: '#a8443e' } },
-  boy1: { build: 'regular', hair: 'spiky', outfit: 'plain', colors: { skin: '#f2c9a0', hair: '#1f1a17', shirt: '#ffffff', pants: '#2f3b52' } },
-  boy2: { build: 'slim', hair: 'short', outfit: 'plain', colors: { skin: '#e9b98f', hair: '#3b2a20', shirt: '#ffffff', pants: '#2f3b52' } },
-};
-// Hoàng's shirt options at the mirror.
-const SHIRTS = { blue: '#4a7bd0', green: '#5aa64a', red: '#d9413a' };
-const HS = 1.6; // Hoàng's scale in wide shots; Vân is about half a head shorter
-// Mẹ Hoàng is nearly as tall as Hoàng; Mẹ Vân is as short as Vân.
-const VS = r2(HS * 0.85), MHS = r2(HS * 0.95), MVS = VS;
-
-const sets = {};
-let setCount = 0;
-const newSet = (name) => { const oy = setCount++ * GAP; CUR = oy; return (sets[name] = { name, oy }); };
-const inSet = (set) => { CUR = set.oy; return set.oy; };
-const castIn = (set, base, o = {}) => {
-  const b = BASE[base];
-  const id = `${o.idSuffix ? `${base}${o.idSuffix}` : base}_${set.name}`;
-  const colors = { ...b.colors, ...(o.colors ?? {}) };
-  const { colors: _c, idSuffix: _s, ...rest } = o;
-  characters.push({ id, ...b, ...rest, y: set.oy + (o.y ?? 600), colors });
-  return id;
-};
-
-// ======================= SET BUILDERS =======================
-// Café: wall, plants, a big window; tables are depth props.
-const cafeRoom = (set, o = {}) => {
-  const oy = set.oy;
-  rect(0, oy, W, H, '#fbf1e1');
-  rect(0, oy + 470, W, 250, '#e8cfa9');
-  rect(0, oy + 456, W, 14, '#d9b98d');
-  for (let i = 0; i < 6; i++) rect(0, oy + 520 + i * 36, W, 2, '#dcc196');
-  // Window with greenery outside
-  rect(380, oy + 70, 520, 250, '#cdebd9', { r: 10, ink: true });
-  for (const [x, s] of [[440, 0.9], [560, 1.2], [700, 1.0], [830, 1.1]]) tree(x, oy + 320, s, '#7cc47a');
-  rect(636, oy + 70, 8, 250, '#ffffff');
-  rect(370, oy + 316, 540, 14, '#ffffff', { r: 4 });
-  // Hanging lamps
-  for (const lx of [220, 1060]) {
-    rect(lx - 1.5, oy, 3, 120, '#6b5a4a');
-    poly([[lx - 34, oy + 150], [lx + 34, oy + 150], [lx + 20, oy + 118], [lx - 20, oy + 118]], '#f6c46a', { ink: true });
-  }
-  // Shelf with cups and potted plants
-  rect(60, oy + 230, 220, 12, '#b48a5e', { ink: true });
-  for (let i = 0; i < 4; i++) rect(78 + i * 50, oy + 198, 30, 32, ['#f7b9c9', '#ffffff', '#a8d8c8', '#f6d58a'][i], { r: 4, ink: true });
-  pottedPlant(1190, oy + 520, 1.1);
-  pottedPlant(100, oy + 520, 1.0);
-  rect(520, oy + 22, 240, 46, '#3c4a3e', { r: 10, ink: true });
-  text(640, oy + 46, '1989 CAFÉ', 26, '#f6e7c8');
-  if (o.menu) {
-    rect(960, oy + 150, 180, 120, '#3c4a3e', { r: 6, ink: true });
-    text(1050, oy + 185, 'MENU', 22, '#ffffff');
-    text(1050, oy + 215, 'bạc xỉu · trà đào', 14, '#e6e6e1');
-    text(1050, oy + 240, 'cà phê muối', 14, '#e6e6e1');
-  }
-};
-/// Round café table, side view seen a little from above: wooden top with an edge band and a sheen,
-// a turned pedestal and a cast-iron tripod foot. Optional cups with saucers.
-const cafeTable = (x, fy, s, depth, o = {}) => {
-  const d = { depth, when: o.when };
-  const top = fy - 124 * s;
-  // Pedestal and foot
-  poly([[x - 70 * s, fy], [x - 58 * s, fy - 10 * s], [x - 12 * s, fy - 18 * s], [x + 12 * s, fy - 18 * s], [x + 58 * s, fy - 10 * s], [x + 70 * s, fy], [x + 56 * s, fy + 2 * s], [x - 56 * s, fy + 2 * s]], '#3b3b48', { ink: true, ...d });
-  poly([[x - 9 * s, fy - 16 * s], [x - 6 * s, top + 20 * s], [x + 6 * s, top + 20 * s], [x + 9 * s, fy - 16 * s]], '#4a4a58', { ink: true, ...d });
-  rect(x - 13 * s, fy - 70 * s, 26 * s, 9 * s, '#3b3b48', { r: 4 * s, ink: true, ...d });
-  rect(x - 3 * s, top + 24 * s, 3 * s, fy - top - 44 * s, '#8a8a98', d);
-  // Top: edge band, then the surface ellipse with a sheen
-  poly([[x - 118 * s, top], [x + 118 * s, top], [x + 118 * s, top + 12 * s], [x + 100 * s, top + 22 * s], [x - 100 * s, top + 22 * s], [x - 118 * s, top + 12 * s]], '#9a6a3e', { ink: true, ...d });
-  ellipse(x, top, 118 * s, 20 * s, '#d49a62', { ink: true, ...d });
-  ellipse(x - 30 * s, top - 4 * s, 56 * s, 7 * s, '#e8b884', d);
-  ellipse(x + 50 * s, top + 4 * s, 22 * s, 3 * s, '#e8b884', d);
-  if (o.cups) {
-    const c = { depth: depth + 1, when: o.when };
-    for (const [dx, drink] of [[-52, '#8a5a3a'], [48, '#f2a0a8']]) {
-      const cx = x + dx * s;
-      ellipse(cx, top + 1 * s, 22 * s, 5 * s, '#ffffff', { ink: true, ...c });
-      poly([[cx - 14 * s, top - 30 * s], [cx + 14 * s, top - 30 * s], [cx + 11 * s, top - 2 * s], [cx - 11 * s, top - 2 * s]], '#ffffff', { ink: true, ...c });
-      ellipse(cx, top - 30 * s, 14 * s, 4 * s, drink, { ink: true, ...c });
-      circle(cx + 17 * s, top - 18 * s, 7 * s, INK, c); circle(cx + 17 * s, top - 18 * s, 4 * s, '#f6efe6', c);
-      for (const k of [0, 1]) bar(cx - 4 * s + k * 8 * s, top - 36 * s, 10 * s, 2 * s, k ? 12 : -12, '#d8d0c6', c);
-    }
-  }
-};
-// Bistro chair seen from the side: woven seat with thickness, two splayed bentwood legs,
-// a curved back with a top rail and spindles. dir: the way the sitter faces (the back is behind them).
-const cafeChair = (x, fy, s, dir, depth, o = {}) => {
-  const d = { depth, when: o.when };
-  const wood = '#9a6438', dark = '#7a4a28';
-  const seatY = fy - 62 * s, bx = x - dir * 34 * s;
-  // Legs: back leg splays back, front leg forward
-  poly([[bx - 4 * s, seatY + 8 * s], [bx + 4 * s, seatY + 8 * s], [bx - dir * 8 * s + 3 * s, fy], [bx - dir * 8 * s - 4 * s, fy]], dark, { ink: true, ...d });
-  const fx = x + dir * 32 * s;
-  poly([[fx - 4 * s, seatY + 8 * s], [fx + 4 * s, seatY + 8 * s], [fx + dir * 8 * s + 4 * s, fy], [fx + dir * 8 * s - 3 * s, fy]], dark, { ink: true, ...d });
-  // Leg ring
-  poly([[bx - dir * 4 * s, fy - 24 * s], [fx + dir * 4 * s, fy - 24 * s], [fx + dir * 4 * s, fy - 20 * s], [bx - dir * 4 * s, fy - 20 * s]], wood, { ink: true, ...d });
-  // Back: curved posts with a top rail and spindles
-  const lean = -dir * 10 * s;
-  poly([[bx - 5 * s, seatY], [bx + 5 * s, seatY], [bx + 5 * s + lean, seatY - 92 * s], [bx - 5 * s + lean, seatY - 92 * s]], wood, { ink: true, ...d });
-  for (const k of [0.3, 0.55]) rect(bx + lean * k - 18 * s, seatY - 92 * s * k - 2 * s, 36 * s, 5 * s, wood, { r: 2, ink: true, ...d });
-  rect(bx + lean - 24 * s, seatY - 104 * s, 48 * s, 16 * s, wood, { r: 8 * s, ink: true, ...d });
-  rect(bx + lean - 18 * s, seatY - 100 * s, 30 * s, 3 * s, '#c48a58', d);
-  // Seat: cushion with thickness and a woven pattern
-  rect(x - 44 * s, seatY - 2 * s, 88 * s, 14 * s, '#c98f4e', { r: 6 * s, ink: true, ...d });
-  rect(x - 44 * s, seatY - 8 * s, 88 * s, 10 * s, '#efc27a', { r: 5 * s, ink: true, ...d });
-  for (let i = 0; i < 7; i++) rect(x - 38 * s + i * 12 * s, seatY - 6 * s, 6 * s, 3 * s, '#d9a85a', d);
-};
-
-// Hoàng's room: desk, laptop, wall clock, window (day/night flicker), stacked cups.
-const HROOM = { x: 470, y: 560 };
-const hoangRoom = (set, o = {}) => {
-  const oy = set.oy;
-  rect(0, oy, W, H, '#e7edf6');
-  rect(0, oy + 560, W, 160, '#b8c4d6');
-  rect(0, oy + 548, W, 12, '#a3b1c6');
-  // Window: day / night flip-book
-  const wx = 840, wy = oy + 90;
-  rect(wx - 8, wy - 8, 316, 236, '#ffffff', { r: 8, ink: true });
-  if (o.flicker) {
-    const [a, b] = o.flicker;
-    const day = cycle(a, b, 0.45, 2, 0), night = cycle(a, b, 0.45, 2, 1);
-    rect(wx, wy, 300, 220, '#9ed6f5', { when: [[0, a], ...day, [b, 9999]] });
-    circle(wx + 220, wy + 60, 32, '#ffd35a', { ink: true, when: [[0, a], ...day, [b, 9999]] });
-    rect(wx, wy, 300, 220, '#25305a', { when: night });
-    circle(wx + 80, wy + 60, 24, '#fff4c2', { when: night });
-    for (let i = 0; i < 6; i++) sparkle(wx + 140 + i * 26, wy + 40 + (i % 3) * 30, 5, '#fff4c2', { when: night });
-  } else rect(wx, wy, 300, 220, '#9ed6f5');
-  rect(wx + 146, wy, 8, 220, '#ffffff');
-  // Wall clock: hands spin while the flicker runs
-  const cx = 470, cy = oy + 140;
-  circle(cx, cy, 58, '#ffffff', { ink: true });
-  for (let i = 0; i < 12; i++) bar(cx + Math.sin((i * Math.PI) / 6) * 48, cy - Math.cos((i * Math.PI) / 6) * 48, 6, 3, i * 30, '#3a3a3a');
-  if (o.flicker) {
-    const [a, b] = o.flicker;
-    for (let k = 0; k < 8; k++) {
-      const w = cycle(a, b, 0.06, 8, k);
-      bar(cx, cy, 42, 4, k * 45, '#e0645a', { when: w });
-      bar(cx, cy, 26, 6, k * 6, '#3a3a3a', { when: w });
-    }
-    bar(cx, cy, 42, 4, 0, '#e0645a', { when: [[0, a], [b, 9999]] });
-    bar(cx, cy, 26, 6, 300, '#3a3a3a', { when: [[0, a], [b, 9999]] });
-  } else { bar(cx, cy, 42, 4, 0, '#3a3a3a'); bar(cx, cy, 26, 6, 300, '#3a3a3a'); }
-  circle(cx, cy, 5, '#e0645a');
-  // Poster
-  rect(120, oy + 110, 160, 200, '#ffffff', { r: 4, ink: true });
-  text(200, oy + 180, 'DEADLINE', 22, '#d9413a');
-  text(200, oy + 215, 'IS COMING', 18, '#4a5668');
-  // Desk in front of Hoàng (seated, feet at HROOM.y)
-  const d = HROOM.y + 10;
-  rect(560, oy + 452, 520, 20, '#c9a77c', { ink: true, depth: d });
-  rect(580, oy + 472, 16, 90, '#8e6b45', { depth: d });
-  rect(1044, oy + 472, 16, 90, '#8e6b45', { depth: d });
-  // Laptop open on the desk, screen facing the viewer a little
-  poly([[600, oy + 452], [760, oy + 452], [752, oy + 444], [608, oy + 444]], '#9aa3b0', { ink: true, depth: d + 1 });
-  rect(612, oy + 340, 140, 104, '#2a2f3a', { r: 6, ink: true, depth: d + 1 });
-  codeLines(619, oy + 347, 126, 90, { depth: d + 2 });
-  // Cups that pile up over time
-  const cupsAt = o.cups ?? [];
-  const spots = [[830, 0], [868, 0], [906, 0], [849, 1], [887, 1], [868, 2]];
-  spots.forEach(([x, row], i) => {
-    const t = cupsAt[i] ?? 0;
-    const y = oy + 452 - 36 * (row + 1);
-    rect(x - 15, y, 30, 36, '#ffffff', { r: 4, ink: true, depth: d + 3, when: [[t, 9999]] });
-    rect(x - 15, y + 6, 30, 8, '#8a5a3a', { depth: d + 3, when: [[t, 9999]] });
-  });
-  // Chair back behind Hoàng
-  rect(HROOM.x - 70, oy + 400, 20, 160, '#56637a', { r: 6, ink: true });
-};
-
-// Schoolyard (Vân, years ago): sepia-tinted.
-const school = (set) => {
-  const oy = set.oy;
-  rect(0, oy, W, H, '#fbefd5');
-  rect(80, oy + 120, 1120, 320, '#f3d9a8', { ink: true });
-  for (let i = 0; i < 7; i++) rect(130 + i * 150, oy + 170, 90, 90, '#cfe3e6', { r: 4, ink: true });
-  rect(560, oy + 320, 160, 120, '#a77a52', { ink: true });
-  rect(520, oy + 90, 240, 46, '#c94a3a', { r: 4, ink: true });
-  text(640, oy + 114, 'TRƯỜNG THPT', 22, '#ffffff');
-  rect(0, oy + 440, W, 280, '#e2c99a');
-  for (const x of [60, 1220]) tree(x, oy + 600, 1.4, '#88b867');
-  text(150, oy + 60, 'Ngày xưa…', 30, '#8a6a4a');
-};
-
-// Three panels of Vân's routine.
-const PANELS = [{ x: 213, label: 'ĐI LÀM' }, { x: 640, label: 'VỀ NHÀ' }, { x: 1067, label: 'NẰM LƯỚT ĐIỆN THOẠI' }];
-const loopSet = (set, start, steps) => {
-  const oy = set.oy;
-  rect(0, oy, W, H, '#f6eef7');
-  PANELS.forEach((p, i) => {
-    const x0 = p.x - 190;
-    rect(x0, oy + 140, 380, 440, '#ffffff', { r: 16, ink: true });
-    if (i === 0) { rect(x0 + 40, oy + 200, 300, 160, '#dfe9f5', { r: 8 }); for (let k = 0; k < 4; k++) rect(x0 + 60 + k * 70, oy + 230, 50, 120, '#b7c8dc'); rect(x0 + 60, oy + 470, 260, 16, '#c9a77c', { ink: true }); }
-    if (i === 1) { rect(x0 + 130, oy + 220, 120, 240, '#c98b5a', { r: 6, ink: true }); circle(x0 + 230, oy + 350, 7, '#f2c94c'); }
-    if (i === 2) { rect(x0 + 30, oy + 420, 320, 70, '#f7b9c9', { r: 14, ink: true }); rect(x0 + 40, oy + 400, 90, 40, '#ffffff', { r: 14, ink: true }); }
-    text(p.x, oy + 620, p.label, 26, '#7a5a8a');
-    if (i < 2) text(p.x + 213, oy + 360, '→', 60, '#c9a0d8');
-  });
-  // Highlight frame per step
-  steps.forEach(([a, b, i]) => rect(PANELS[i].x - 196, oy + 134, 392, 452, '#f2994a', { r: 18, opacity: 0.25, when: [[a, b]] }));
-  text(640, oy + 70, 'Hiện tại', 34, '#7a5a8a');
-  void start;
-};
-
-// Bed seen from the side, head at x1 (right), foot at x0 (left); `top` is the mattress top (absolute y).
-// The headboard, mattress and pillow sit behind a sitter; the frame rail, footboard and duvet are depth props
-// (depth `d`) so they cover the lower body of someone sitting in bed.
-const bed = (x0, x1, top, d, o = {}) => {
-  const wood = o.wood ?? '#b9814e', duvet = o.duvetColor ?? '#f4a3bb';
-  const floor = top + 64;
-  // Nightstand with a lamp beyond the headboard
-  if (o.nightstand) {
-    const nx = x1 + 52;
-    rect(nx, top - 24, 80, floor - top + 24, wood, { r: 6, ink: true });
-    rect(nx + 8, top - 6, 64, 26, tint(wood, -0.25), { r: 4, ink: true });
-    circle(nx + 40, top + 7, 4, '#f2c94c');
-    rect(nx + 36, top - 70, 8, 46, '#e9d9c2', { ink: true });
-    poly([[nx + 14, top - 70], [nx + 66, top - 70], [nx + 56, top - 112], [nx + 24, top - 112]], '#fff1c9', { ink: true });
-  }
-  // Headboard: rounded panel with an inset
-  rect(x1 - 6, top - 170, 52, floor - top + 170, wood, { r: 22, ink: true });
-  rect(x1 + 4, top - 152, 32, 130, tint(wood, -0.25), { r: 14 });
-  // Mattress and sheet
-  rect(x0 + 6, top, x1 - x0, 46, '#ffffff', { r: 14, ink: true });
-  rect(x0 + 12, top + 30, x1 - x0 - 12, 5, '#dfe7f5');
-  // Pillow with a crease
-  rect(x1 - 118, top - 40, 112, 48, '#ffffff', { r: 22, ink: true });
-  ellipse(x1 - 62, top - 16, 34, 6, '#e9eef5');
-  // Frame rail, legs and footboard in front
-  rect(x0 - 6, top + 40, x1 - x0 + 46, 18, wood, { r: 5, ink: true, depth: d });
-  rect(x0 + 6, top + 58, 14, floor - top - 58, tint(wood, 0.25), { ink: true, depth: d });
-  rect(x0 - 16, top - 46, 30, floor - top + 46, wood, { r: 14, ink: true, depth: d });
-  rect(x0 - 10, top - 34, 18, 60, tint(wood, -0.25), { r: 8, depth: d });
-  // Duvet: soft top line, hangs over the front edge with a scalloped hem, polka dots and a folded band
-  if (o.duvet !== false) {
-    const dx1 = x1 - 120, when = o.duvetWhen;
-    const pts = [[x0 + 14, top - 22], [x0 + (dx1 - x0) * 0.35, top - 30], [x0 + (dx1 - x0) * 0.7, top - 26], [dx1, top - 14], [dx1 + 16, top + 10], [dx1 + 10, top + 52]];
-    const n = 8;
-    for (let i = 1; i <= n; i++) { const xx = dx1 + 10 - ((dx1 - x0) * i) / n; pts.push([xx + ((dx1 - x0) / n) * 0.5, top + 60], [xx, top + 52]); }
-    pts.push([x0 + 14, top + 50]);
-    poly(pts, duvet, { ink: true, depth: d + 1, when });
-    poly([[dx1 - 30, top - 18], [dx1, top - 14], [dx1 + 16, top + 10], [dx1 + 10, top + 52], [dx1 - 20, top + 52], [dx1 - 14, top + 8]], tint(duvet, -0.4), { ink: true, depth: d + 2, when });
-    for (let i = 0; i < 12; i++) circle(x0 + 40 + ((i * 53) % (dx1 - x0 - 80)), top - 6 + ((i * 29) % 48), 5, '#ffffff', { depth: d + 2, when });
-    bar(x0 + 60, top + 2, (dx1 - x0) * 0.4, 2.5, 95, tint(duvet, 0.18), { depth: d + 2, when });
-  }
-  // A mound under the duvet (someone hiding) during these windows
-  if (o.lump) {
-    const cx = o.lumpX ?? (x0 + x1) / 2 - 40;
-    const pts = [];
-    for (let i = 0; i <= 16; i++) { const a = Math.PI * (i / 16); pts.push([cx - Math.cos(a) * 160, top + 30 - Math.sin(a) * (90 + Math.sin(a * 3) * 6)]); }
-    poly(pts, duvet, { ink: true, depth: d + 3, when: o.lump });
-    for (let i = 0; i < 9; i++) circle(cx - 110 + i * 28, top - 10 - ((i * 37) % 50), 5, '#ffffff', { depth: d + 4, when: o.lump });
-  }
-};
-// Sofa seen from the front: back with two tufted cushions, two seat cushions, rolled arms, short legs.
-// Seat fronts and arms are depth props (depth `d`) so people sitting on it sink in.
-const sofa = (x0, x1, seat, floor, color, d) => {
-  const dark = tint(color, 0.22), light = tint(color, -0.25), mid = (x0 + x1) / 2;
-  rect(x0 + 20, seat - 120, x1 - x0 - 40, 140, dark, { r: 24, ink: true });
-  for (const [a, b] of [[x0 + 46, mid - 4], [mid + 4, x1 - 46]]) {
-    rect(a, seat - 104, b - a, 110, color, { r: 20, ink: true });
-    for (const k of [0.3, 0.7]) circle(a + (b - a) * k, seat - 54, 4, dark);
-  }
-  rect(x0 + 30, seat + 34, x1 - x0 - 60, floor - seat - 46, dark, { r: 8, ink: true, depth: d });
-  for (const [a, b] of [[x0 + 44, mid - 2], [mid + 2, x1 - 44]]) {
-    rect(a, seat - 4, b - a, 44, light, { r: 14, ink: true, depth: d });
-    rect(a + 10, seat + 2, b - a - 20, 6, tint(light, -0.35), { r: 3, depth: d });
-  }
-  for (const ax of [x0, x1 - 60]) {
-    rect(ax, seat - 50, 60, floor - seat + 38, color, { r: 20, ink: true, depth: d + 1 });
-    ellipse(ax + 30, seat - 46, 34, 16, light, { ink: true, depth: d + 1 });
-  }
-  for (const lx of [x0 + 18, x1 - 30]) rect(lx, floor - 12, 12, 14, '#7a5634', { r: 3, ink: true, depth: d + 1 });
-};
-
-// Wooden sofa (Vietnamese living-room style) seen from the front: carved backrest with slats,
-// thin seat cushions, wooden arms and legs. Seat, arms and legs are depth props (depth `d`).
-const woodSofa = (x0, x1, seat, floor, cushion, d) => {
-  const wood = '#8a5a36', light = '#b07a48', dark = '#6a4226';
-  // Backrest: top rail, frame and a carved panel of slats
-  rect(x0 + 14, seat - 132, x1 - x0 - 28, 136, wood, { r: 6, ink: true });
-  rect(x0 + 32, seat - 112, x1 - x0 - 64, 100, light, { r: 4, ink: true });
-  const slats = 9;
-  for (let i = 0; i < slats; i++) rect(x0 + 44 + (i * (x1 - x0 - 100)) / (slats - 1), seat - 104, 12, 84, wood, { r: 3 });
-  rect(x0 + 32, seat - 64, x1 - x0 - 64, 8, dark);
-  rect(x0 - 4, seat - 150, x1 - x0 + 8, 24, wood, { r: 12, ink: true });
-  rect(x0 + 10, seat - 144, x1 - x0 - 20, 5, light, { r: 2 });
-  ellipse((x0 + x1) / 2, seat - 138, 40, 14, light, { ink: true });
-  // Seat rail, carved apron and legs
-  rect(x0 + 6, seat + 18, x1 - x0 - 12, 24, wood, { r: 4, ink: true, depth: d });
-  for (let i = 0; i < 5; i++) ellipse(x0 + 70 + (i * (x1 - x0 - 140)) / 4, seat + 30, 14, 5, dark, { depth: d });
-  for (const lx of [x0 + 8, x0 + (x1 - x0) / 2 - 7, x1 - 22]) rect(lx, seat + 40, 14, floor - seat - 40, dark, { r: 3, ink: true, depth: d });
-  // Thin seat cushions
-  const mid = (x0 + x1) / 2;
-  for (const [a, b] of [[x0 + 30, mid - 2], [mid + 2, x1 - 30]]) {
-    rect(a, seat - 6, b - a, 26, cushion, { r: 10, ink: true, depth: d + 1 });
-    rect(a + 8, seat - 2, b - a - 16, 5, tint(cushion, -0.35), { r: 2, depth: d + 1 });
-  }
-  // Arms: posts with a rail on top
-  for (const ax of [x0 - 4, x1 - 26]) {
-    rect(ax, seat - 70, 30, floor - seat + 70, wood, { r: 6, ink: true, depth: d + 2 });
-    rect(ax + 8, seat - 56, 14, 60, light, { r: 4, depth: d + 2 });
-    rect(ax - 10, seat - 82, 50, 18, wood, { r: 9, ink: true, depth: d + 2 });
-  }
-};
-
-// Vân's bedroom (bed on the right, door on the left).
-const VBED = { x: 840, y: 520 };
-const vanRoom = (set, o = {}) => {
-  const oy = set.oy;
-  rect(0, oy, W, H, '#fde9ef');
-  rect(0, oy + 560, W, 160, '#e9c7a5');
-  rect(0, oy + 548, W, 12, '#d8b28e');
-  // Door
-  rect(80, oy + 250, 170, 300, '#c98b5a', { ink: true });
-  circle(225, oy + 400, 8, '#f2c94c', { ink: true });
-  // Window with curtains
-  rect(420, oy + 90, 260, 190, o.dark ? '#3a4470' : '#bfe3ff', { r: 6, ink: true });
-  poly([[410, oy + 80], [480, oy + 80], [450, oy + 290], [410, oy + 290]], '#f7b9c9', { ink: true });
-  poly([[620, oy + 80], [690, oy + 80], [690, oy + 290], [650, oy + 290]], '#f7b9c9', { ink: true });
-  // Vanity
-  rect(330, oy + 380, 150, 170, '#f6e7c8', { r: 6, ink: true });
-  ellipse(405, oy + 330, 50, 60, '#dff3ff', { ink: true });
-  // Bed: Vân sits in it (feet at VBED.y); the duvet covers her legs.
-  bed(700, 1120, oy + 496, VBED.y + 5, { duvetWhen: o.blanketWhen, lump: o.lump, lumpX: 900, nightstand: true });
-};
-
-// Hoàng's room with a tall mirror.
-const MIRROR = { x: 820, me: 560 };
-const mirrorRoom = (set) => {
-  const oy = set.oy;
-  rect(0, oy, W, H, '#eef1f6');
-  rect(0, oy + 600, W, 120, '#c9b8a6');
-  rect(0, oy + 588, W, 12, '#b39e88');
-  // Clothes rack
-  rect(120, oy + 230, 260, 8, '#8a6a4a', { ink: true });
-  rect(124, oy + 230, 8, 370, '#8a6a4a');
-  rect(368, oy + 230, 8, 370, '#8a6a4a');
-  Object.values(SHIRTS).forEach((c, i) => poly([[160 + i * 70, oy + 245], [210 + i * 70, oy + 245], [222 + i * 70, oy + 360], [148 + i * 70, oy + 360]], c, { ink: true }));
-  // Mirror (reflection copies stand inside it, in front of the glass)
-  rect(MIRROR.x - 10, oy + 150, 340, 460, '#b07a44', { r: 14, ink: true });
-  rect(MIRROR.x + 6, oy + 166, 308, 428, '#dcebf5', { r: 8 });
-  poly([[MIRROR.x + 30, oy + 200], [MIRROR.x + 60, oy + 200], [MIRROR.x + 20, oy + 260]], '#ffffff', { opacity: 0.7 });
-};
-
-// A street with a looping scroll (flip-book of offsets) behind the scooter.
-const scooter = (x, fy, s, o = {}) => {
-  const d = o.depth;
-  // Wheels and body behind riders' feet line, front shield in front
-  circle(x - 80 * s, fy + 34 * s, 30 * s, '#2b2d33', { ink: true, depth: d - 2, when: o.when });
-  circle(x + 90 * s, fy + 34 * s, 30 * s, '#2b2d33', { ink: true, depth: d - 2, when: o.when });
-  circle(x - 80 * s, fy + 34 * s, 12 * s, '#c9ccd2', { depth: d - 2, when: o.when });
-  circle(x + 90 * s, fy + 34 * s, 12 * s, '#c9ccd2', { depth: d - 2, when: o.when });
-  poly([[x - 120 * s, fy - 4 * s], [x + 40 * s, fy - 4 * s], [x + 70 * s, fy + 30 * s], [x - 110 * s, fy + 30 * s]], o.color ?? '#f2a0a8', { ink: true, depth: d - 1, when: o.when });
-  poly([[x + 36 * s, fy + 30 * s], [x + 54 * s, fy - 40 * s], [x + 70 * s, fy - 78 * s], [x + 100 * s, fy - 80 * s], [x + 104 * s, fy - 40 * s], [x + 112 * s, fy + 30 * s]], o.color ?? '#f2a0a8', { ink: true, depth: d + 1, when: o.when });
-  poly([[x + 74 * s, fy - 70 * s], [x + 94 * s, fy - 72 * s], [x + 96 * s, fy - 50 * s], [x + 78 * s, fy - 48 * s]], '#ffffff', { opacity: 0.45, depth: d + 1, when: o.when });
-  rect(x + 60 * s, fy - 90 * s, 52 * s, 10 * s, '#2b2d33', { r: 4, depth: d + 1, when: o.when });
-  circle(x + 112 * s, fy - 60 * s, 9 * s, '#fff4c2', { ink: true, depth: d + 1, when: o.when });
-};
-const streetScroll = (oy, x0, x1, groundY, a, b, o = {}) => {
-  const span = x1 - x0;
-  rect(x0, oy, span, groundY - oy, o.sky ?? '#cfeaff');
-  rect(x0, groundY, span, oy + H - groundY, '#8f97a3');
-  rect(x0, groundY - 10, span, 10, '#c9ccd2');
-  const n = 4, step = 0.09, shift = 40;
-  for (let k = 0; k < n; k++) {
-    const w = [...(k === 0 ? [[0, a], [b, 9999]] : []), ...cycle(a, b, step, n, k)];
-    for (let x = x0 - 160 + k * shift; x < x1 + 160; x += 160) {
-      if (x + 70 > x0 && x < x1) rect(Math.max(x0, x), groundY + 70, Math.min(70, x1 - Math.max(x0, x)), 8, '#ffffff', { when: w });
-    }
-    for (let x = x0 - 320 + k * shift * 2; x < x1 + 320; x += 320) {
-      if (x - 50 > x0 && x + 50 < x1) tree(x, groundY - 10, 0.9, '#7cc47a', { when: w });
-      if (x + 110 > x0 && x + 210 < x1) rect(x + 110, groundY - 190, 100, 180, ['#f6d58a', '#f7b9c9', '#a8d8c8'][Math.abs(Math.round(x / 320)) % 3], { r: 4, ink: true, when: w });
-    }
-  }
-};
-
-// Two homes side by side for the phone call.
-const homeSet = (set, o = {}) => {
-  const oy = set.oy;
-  rect(0, oy, W, H, o.wall ?? '#f4ecdc');
-  rect(0, oy + 560, W, 160, o.floor ?? '#dcc3a0');
-  rect(0, oy + 548, W, 12, '#cbb08a');
-  rect(860, oy + 100, 240, 170, '#cfe9f7', { r: 6, ink: true });
-  rect(976, oy + 100, 8, 170, '#ffffff');
-  if (o.sofa) {
-    woodSofa(90, 570, oy + 436, oy + 560, o.sofa, 570);
-    pottedPlant(640, oy + 560, 1.1);
-  }
-  if (o.photo) { rect(240, oy + 140, 160, 120, '#ffffff', { r: 4, ink: true }); heart(320, oy + 200, 26, '#f2a0b8'); }
-};
-
-// Italian restaurant for the ending: terracotta wall, brick arch window, flag bunting, string lights,
-// a pizzeria sign, a table with a red-and-white checked cloth and a pizza.
-const italianRoom = (set) => {
-  const oy = set.oy;
-  rect(0, oy, W, H, '#f3d2b3');
-  rect(0, oy + 470, W, 250, '#b9825a');
-  for (let i = 0; i < 9; i++) rect(i * 150 - (i % 2) * 40, oy + 470, 2, 250, '#a06d48');
-  rect(0, oy + 456, W, 14, '#8e5a3a');
-  // Brick arch window with a view of an evening street
-  const ax = 640, ay = oy + 260;
-  poly([...Array.from({ length: 13 }, (_, i) => { const a = Math.PI * (i / 12); return [ax - Math.cos(a) * 190, ay - Math.sin(a) * 160]; }), [ax + 190, ay + 140], [ax - 190, ay + 140]], '#c8643b', { ink: true });
-  poly([...Array.from({ length: 13 }, (_, i) => { const a = Math.PI * (i / 12); return [ax - Math.cos(a) * 160, ay - Math.sin(a) * 134]; }), [ax + 160, ay + 124], [ax - 160, ay + 124]], '#f6b26b');
-  for (const [x, h] of [[520, 110], [580, 150], [660, 90], [730, 130]]) rect(x, ay + 124 - h, 50, h, '#d9825a', { ink: true });
-  for (const [x, y] of [[535, ay + 40], [600, ay + 10], [745, ay + 30]]) rect(x, y, 14, 18, '#fff1a8');
-  rect(ax - 6, ay - 134, 12, 258, '#ffffff');
-  // Bunting in the flag colours and string lights
-  for (let i = 0; i < 14; i++) {
-    const x = 30 + i * 92, y = oy + 40 + Math.sin((i / 13) * Math.PI) * 30;
-    poly([[x, y], [x + 60, y], [x + 30, y + 44]], ['#3f9a52', '#ffffff', '#d9413a'][i % 3], { ink: true });
-  }
-  for (let i = 0; i < 18; i++) circle(20 + i * 72, oy + 150 + Math.sin((i / 17) * Math.PI) * 26, 7, '#ffe27a', { ink: true });
-  // Sign and a shelf of olive-oil bottles and tomato cans
-  rect(90, oy + 190, 260, 90, '#2f6d3c', { r: 12, ink: true });
-  text(220, oy + 226, 'PASTA', 28, '#ffffff');
-  text(220, oy + 260, 'PARADISE', 24, '#f6e7c8');
-  rect(930, oy + 290, 260, 12, '#8e5a3a', { ink: true });
-  for (let i = 0; i < 5; i++) rect(950 + i * 48, oy + 230, 22, 60, ['#9bbf4a', '#d9413a', '#9bbf4a', '#f2c94c', '#d9413a'][i], { r: 6, ink: true });
-  pottedPlant(1200, oy + 470, 1.0);
-  pottedPlant(80, oy + 470, 0.9);
-};
-// Table with a checked cloth hanging over the edge and a pizza on top.
-const italianTable = (x, fy, s, depth) => {
-  const top = fy - 120 * s, d = { depth };
-  cafeTable(x, fy, s, depth - 2);
-  const w = 132 * s, hang = 70 * s;
-  poly([[x - w, top - 8 * s], [x + w, top - 8 * s], [x + w + 10 * s, top + hang], [x - w - 10 * s, top + hang]], '#ffffff', { ink: true, ...d });
-  const cols = 10;
-  for (let c = 0; c < cols; c++) for (let r = 0; r < 3; r++) {
-    if ((c + r) % 2) continue;
-    const x0 = x - w - 10 * s + ((2 * w + 20 * s) * c) / cols, cw = (2 * w + 20 * s) / cols, rh = (hang + 8 * s) / 3;
-    rect(x0, top - 8 * s + r * rh, cw, rh, '#d9413a', d);
-  }
-  ellipse(x, top - 8 * s, w, 20 * s, '#ffffff', { ink: true, depth: depth + 1 });
-  for (let c = 0; c < 8; c++) if (c % 2 === 0) ellipse(x - w * 0.8 + c * w * 0.23, top - 8 * s, w * 0.1, 15 * s, '#e46a5c', { depth: depth + 1 });
-  // Pizza on a board
-  ellipse(x, top - 14 * s, 74 * s, 16 * s, '#b9825a', { ink: true, depth: depth + 2 });
-  ellipse(x, top - 18 * s, 62 * s, 13 * s, '#e9b35a', { ink: true, depth: depth + 2 });
-  ellipse(x, top - 19 * s, 54 * s, 10 * s, '#e05a3a', { depth: depth + 2 });
-  for (const [dx, dy] of [[-30, -2], [-6, -6], [20, -3], [36, 2], [-16, 3], [6, 4]]) ellipse(x + dx * s, top + (dy - 19) * s, 7 * s, 3 * s, '#a8322a', { depth: depth + 3 });
-  for (const [dx, dy] of [[-40, 1], [28, -6], [-2, 1]]) ellipse(x + dx * s, top + (dy - 19) * s, 5 * s, 2 * s, '#3f9a52', { depth: depth + 3 });
-  for (const k of [-1, 1]) {
-    const gx = x + k * 96 * s;
-    poly([[gx - 10 * s, top - 50 * s], [gx + 10 * s, top - 50 * s], [gx + 7 * s, top - 12 * s], [gx - 7 * s, top - 12 * s]], '#e8f4fb', { ink: true, depth: depth + 2 });
-    rect(gx - 7 * s, top - 34 * s, 14 * s, 20 * s, k < 0 ? '#f6a04a' : '#c8e6f5', { depth: depth + 2 });
-  }
-};
-
-// Pink "WOW" close-up set.
-const pinkSet = (set, o = {}) => {
-  const oy = set.oy;
-  rect(0, oy, W, H, o.bg ?? '#ffd3e2');
-  for (let i = 0; i < 9; i++) circle(120 + i * 140, oy + 120 + (i % 3) * 200, 40 + (i % 4) * 14, '#ffffff', { opacity: 0.35 });
-};
-
-// Thought bubble frame: scalloped white border inside the frame.
-const thoughtFrame = (oy, when) => {
-  for (let i = 0; i < 16; i++) circle(i * 85, oy + 4, 60, '#ffffff', { ink: true, depth: 6000, when });
-  for (let i = 0; i < 16; i++) circle(i * 85, oy + 716, 60, '#ffffff', { ink: true, depth: 6000, when });
-  for (let i = 0; i < 10; i++) circle(4, oy + i * 80, 60, '#ffffff', { ink: true, depth: 6000, when });
-  for (let i = 0; i < 10; i++) circle(1276, oy + i * 80, 60, '#ffffff', { ink: true, depth: 6000, when });
-};
-
+const EPISODE = 'tap-1';
+// Voices: male = Hoàng + narrator, female = Vân, mom = both mothers.
+loadAudio(EPISODE, {
+  'Có những chuyện tình bắt đầu từ ánh mắt.': 'n01', 'Còn chuyện của chúng tôi… bắt đầu từ một ông chú mai mối.': 'n02',
+  'Tết năm ấy, chú của Hoàng bị ốm, không đi chúc Tết được.': 'n15', 'Chú thím là chú thím của Hoàng… nhưng lại là anh chị họ của Vân.': 'n16',
+  'Nên năm đó, Vân chở mẹ đi thăm anh chị.': 'n17', 'Vân vừa về được một lúc… thì Hoàng chở mẹ tới.': 'n18', 'Và thế là… chú nảy ra một ý!': 'n19',
+  'Con chúc chú thím năm mới, chú mau khỏe nha!': 'h08', 'Chúc anh chị năm mới, anh mau khỏe nha!': 'a06',
+  'Ông tính mai mối hai đứa hả? Hợp đó nha!': 't01',
+  'Đây là Hoàng.': 'n03', 'Mấy năm liền, người yêu duy nhất của Hoàng là…': 'n04', '…công việc ổn định.': 'n05',
+  'Còn đây là Vân. Hồi trẻ… mắt để trên trời.': 'n06', 'Có tuổi rồi thì mắt để… trên gối.': 'n07',
+  'Sáng hôm ấy, Hoàng tự thấy mình chưa bao giờ bảnh như vậy.': 'n08', 'Còn Vân… thì phải được mẹ hỗ trợ khởi động.': 'n09',
+  'Lúc đó Vân chưa chắc về Hoàng.': 'n10', 'Nhưng Vân rất chắc về… quãng đường đi làm.': 'n11',
+  'Trưa hôm đó, Hoàng ngủ gật trên bàn…': 'n12', '…và mơ thấy hai đứa sẽ yêu nhau.': 'n13',
+  'Dạ… chị làm ở đâu ạ?': 'h01', 'Vân làm ở khu nào?': 'h02', 'Ơ, gần nhà mình lắm, đi tầm 10 phút là tới!': 'h03',
+  'Chào Vân…': 'h04', 'Chào Vân, mình là…': 'h05', 'Mới gặp xong nhắn liền… sợ làm phiền. Để tối.': 'h06',
+  'Con nhắn rồi mà không thấy trả lời.': 'h07',
+  'Nhuộm vàng chóe… trẻ trâu dữ vậy trời?': 'a01', 'Quận 2.': 'a02', 'Giờ này mới nhắn hả?': 'a03',
+  'Vân ơi, dậy đi con!': 'm01', 'VÂN! Dậy!': 'm02', 'Dạ chào chị! Lần đầu gặp chị, hân hạnh quá!': 'm04', 'Gọi tên cho thoải mái đi con!': 'm05',
+  'Sao rồi con?': 'm06', 'Để mẹ gọi chú thím!': 'm07', 'Ừ… ừ… để tui nói nó!': 'm08',
+});
 // ======================= BUILD THE SETS =======================
 const S = {};
 S.title = newSet('title'); cafeRoom(S.title);
@@ -660,17 +65,15 @@ S.hot = newSet('hot');
 S.cool = newSet('cool');
 S.wait = newSet('wait');
 S.vbedNight = newSet('vbedNight');
-S.hhome = newSet('hhome'); homeSet(S.hhome, { sofa: '#7fa6c9', photo: true });
-S.vhome = newSet('vhome'); homeSet(S.vhome, { wall: '#fde9ef', floor: '#e9c7a5', sofa: '#c9a0d8' });
+S.hhome = newSet('hhome'); nhaHoang.living(S.hhome);
+S.vhome = newSet('vhome'); nhaVan.living(S.vhome);
 S.end = newSet('end'); italianRoom(S.end);
 inSet(S.end);
 cafeChair(505, S.end.oy + TABLE.y, 1.2, 1, TABLE.y - 90);
 cafeChair(775, S.end.oy + TABLE.y, 1.2, -1, TABLE.y - 90);
 italianTable(TABLE.x, S.end.oy + TABLE.y, 0.8, TABLE.y + 20);
-let cardRowY = 0, cardIndex = 0;
-const cardRow = () => { cardRowY = setCount++ * GAP; CUR = cardRowY; };
+// Graphic cards go on their own row, right below these sets.
 cardRow();
-const card = (draw) => { const x0 = cardIndex++ * CARD_STEP; CUR = cardRowY; draw(x0, cardRowY); return { x: x0 + 640, y: cardRowY + 360 }; };
 
 // ======================= CAST PER SET =======================
 const C = {};
@@ -717,123 +120,13 @@ C.v_vhome = castIn(S.vhome, 'van', { x: 900, y: 640, scale: 1.3, facing: 'left',
 C.h_end = castIn(S.end, 'hoang', { x: 505, y: TABLE.y - 74, scale: 1.4, facing: 'right', visible: false, expression: 'happy' });
 C.v_end = castIn(S.end, 'van', { x: 775, y: TABLE.y - 74, scale: 1.19, facing: 'left', visible: false, expression: 'happy' });
 
-// ======================= TIMELINE =======================
-let T = 0;
-const A = (char, d, f = {}, at = T) => actions.push({ char, do: d, ...f, at: r2(at) });
-let CAM = { x: 640, y: 360, z: 1 };
-const cam = (x, y, zoom, dur = 0.001, easing = 'linear', at = T) => { actions.push({ do: 'camera', to: { x: r2(x), y: r2(y), zoom }, duration: dur, easing, at: r2(at) }); CAM = { x, y, z: zoom }; };
-const fit = (x, y, z) => [Math.min(Math.max(x, 640 / z), W - 640 / z), Math.min(Math.max(y, 360 / z), H - 360 / z)];
-const cut = (set, x = 640, y = 360, zoom = 1) => { const [fx, fy] = fit(x, y, zoom); cam(fx, set.oy + fy, zoom); };
-const pan = (set, x, y, zoom, dur, easing = 'easeInOut') => { const [fx, fy] = fit(x, y, zoom); cam(fx, set.oy + fy, zoom, dur, easing); };
-// ---------- audio ----------
-// Voice and effect clips live in audio/shared and audio/tap-1; durations.json holds their lengths
-// (mix.mjs probe). A line lasts at least as long as its clip and the
-// shot it is in is stretched to match. Voices: male = Hoàng + narrator, female = Vân, mom = both mothers.
-const DUR = {};
-for (const dir of ['shared', 'tap-1']) {
-  const file = join(SERIES, 'audio', dir, 'durations.json');
-  if (existsSync(file)) Object.assign(DUR, JSON.parse(readFileSync(file, 'utf8')));
-}
-const VOICE = {
-  'Có những chuyện tình bắt đầu từ ánh mắt.': 'n01', 'Còn chuyện của chúng tôi… bắt đầu từ một ông chú mai mối.': 'n02',
-  'Tết năm ấy, chú của Hoàng bị ốm, không đi chúc Tết được.': 'n15', 'Chú thím là chú thím của Hoàng… nhưng lại là anh chị họ của Vân.': 'n16',
-  'Nên năm đó, Vân chở mẹ đi thăm anh chị.': 'n17', 'Vân vừa về được một lúc… thì Hoàng chở mẹ tới.': 'n18', 'Và thế là… chú nảy ra một ý!': 'n19',
-  'Con chúc chú thím năm mới, chú mau khỏe nha!': 'h08', 'Chúc anh chị năm mới, anh mau khỏe nha!': 'a06',
-  'Ông tính mai mối hai đứa hả? Hợp đó nha!': 't01',
-  'Đây là Hoàng.': 'n03', 'Mấy năm liền, người yêu duy nhất của Hoàng là…': 'n04', '…công việc ổn định.': 'n05',
-  'Còn đây là Vân. Hồi trẻ… mắt để trên trời.': 'n06', 'Có tuổi rồi thì mắt để… trên gối.': 'n07',
-  'Sáng hôm ấy, Hoàng tự thấy mình chưa bao giờ bảnh như vậy.': 'n08', 'Còn Vân… thì phải được mẹ hỗ trợ khởi động.': 'n09',
-  'Lúc đó Vân chưa chắc về Hoàng.': 'n10', 'Nhưng Vân rất chắc về… quãng đường đi làm.': 'n11',
-  'Trưa hôm đó, Hoàng ngủ gật trên bàn…': 'n12', '…và mơ thấy hai đứa sẽ yêu nhau.': 'n13',
-  'Dạ… chị làm ở đâu ạ?': 'h01', 'Vân làm ở khu nào?': 'h02', 'Ơ, gần nhà em lắm, đi tầm 10 phút là tới!': 'h03',
-  'Chào Vân…': 'h04', 'Chào Vân, mình là…': 'h05', 'Mới gặp xong nhắn liền… sợ làm phiền. Để tối.': 'h06',
-  'Con nhắn rồi mà không thấy trả lời.': 'h07',
-  'Nhuộm vàng chóe… trẻ trâu dữ vậy trời?': 'a01', 'Quận 2.': 'a02', 'Giờ này mới nhắn hả?': 'a03',
-  'Vân ơi, dậy đi con!': 'm01', 'VÂN! Dậy!': 'm02', 'Dạ chào chị! Lần đầu gặp chị, hân hạnh quá!': 'm04', 'Gọi tên cho thoải mái đi con!': 'm05',
-  'Sao rồi con?': 'm06', 'Để mẹ gọi chú thím!': 'm07', 'Ừ… ừ… để tui nói nó!': 'm08',
-};
-const voiced = new Set();
-// Key for a line: quotes and wrapping parentheses are not spoken. Each clip plays once.
-const voiceOf = (line) => {
-  const key = VOICE[line.replace(/["“”]/g, '').replace(/^\((.*)\)$/, '$1').trim()];
-  if (!key || voiced.has(key)) return undefined;
-  voiced.add(key);
-  return key;
-};
-const cues = [];
-let stretch = 0;
-const cue = (key, at = T, vol = 1, o = {}) => cues.push({ key, at: r2(at), vol, ...o });
-const sfx = (key, offset = 0, vol = 0.6, o = {}) => cue(key, T + offset, vol, o);
-const clip = (key) => DUR[key] ?? 0;
-let bedOpen = null;
-const musicBed = (key, vol = 0.16, at = T) => {
-  if (bedOpen) { bedOpen.len = r2(at - bedOpen.at); if (bedOpen.len > 0.3) cues.push(bedOpen); }
-  bedOpen = key ? { key, at: r2(at), vol, loop: true, fade: 1.2 } : null;
-};
-const hold = (d) => { T += d + stretch; stretch = 0; };
-const expr = (char, v, at = T, duration) => A(char, 'expression', { value: v, ...(duration ? { duration } : {}) }, at);
-// A spoken line: the bubble stays up for the whole clip; the extra time stretches the shot.
-const say = (char, t, dur, o = {}) => {
-  const at = o.at ?? T;
-  const key = voiceOf(t);
-  let eff = dur;
-  if (key) { cue(key, at); eff = Math.max(dur, clip(key) + 0.25); if (o.at === undefined) stretch += eff - dur; }
-  const { at: _a, ...rest } = o;
-  A(char, 'say', { text: t, duration: r2(eff), ...rest }, at);
-};
-const showCard = (c, dur) => { cam(c.x, c.y, 1); T += dur + stretch; stretch = 0; };
-const MARKS = [];
-const mark = (name) => MARKS.push(`${name}@${r2(T)}`);
-
-// Burned-in subtitle on the current shot (narration), placed in screen space for the camera at call time.
-const sub = (line, start, dur, o = {}) => {
-  const key = voiceOf(line);
-  if (key) {
-    cue(key, start);
-    const need = clip(key) + 0.2;
-    if (need > dur) { stretch += need - dur; dur = need; }
-  }
-  const { x, y, z } = CAM;
-  CUR = 0;
-  const sx = (px) => x + (px - 640) / z, sy = (py) => y + (py - 360) / z;
-  const when = [[start, start + dur]];
-  rect(sx(0), sy(630), W / z, 80 / z, '#000000', { opacity: 0.55, depth: 90000, when });
-  text(sx(640), sy(670), line, (o.size ?? 30) / z, o.fg ?? '#fff6d8', { depth: 90001, when, outline: '#2a2020', olw: 4 / z });
-  return dur;
-};
-// Narration spread over several subtitle lines (per-line durations, each stretched to its clip).
-const narrate = (lines, start, durs) => {
-  let t = start;
-  lines.forEach((l, i) => { const d = Array.isArray(durs) ? durs[i] : durs; t += sub(l, t, d); });
-  return t;
-};
-// Screen-space overlay helpers for pop-up text over the current shot.
-const pop = (line, px, py, size, fill, when, o = {}) => {
-  const { x, y, z } = CAM;
-  CUR = 0;
-  return text(x + (px - 640) / z, y + (py - 360) / z, line, size / z, fill, { depth: 80000, when, outline: o.outline ?? '#ffffff', olw: (o.olw ?? 6) / z });
-};
-const screenRect = (px, py, w, h, fill, when, o = {}) => {
-  const { x, y, z } = CAM;
-  CUR = 0;
-  return rect(x + (px - 640) / z, y + (py - 360) / z, w / z, h / z, fill, { depth: o.depth ?? 79999, when, r: (o.r ?? 0) / z, ink: o.ink, opacity: o.opacity });
-};
-// Game-style name card sliding in on the right of the current shot.
-const nameCard = (lines, start, dur) => {
-  const when = [[start, start + dur]];
-  screenRect(760, 70, 480, 54 + lines.length * 40, '#ffffff', when, { r: 16, ink: true });
-  screenRect(760, 70, 480, 44, '#f2994a', when, { r: 16 });
-  pop(lines[0], 1000, 93, 28, '#ffffff', when, { outline: '#c06a2a', olw: 4 });
-  lines.slice(1).forEach((l, i) => pop(l, 1000, 146 + i * 40, 22, '#3b3b48', when, { olw: 2 }));
-};
-
 // ---------------- Hồi 1 — Hai kẻ ế ----------------
 // Cảnh 1 — Mở đầu (0:00–0:08)
 mark('c1');
 cut(S.title, 640, 380, 1.0);
 musicBed('m_main', 0.16); sfx('s_cafe', 0, 0.22, { loop: true, len: 8 });
 pan(S.title, 640, 420, 1.12, 7.5, 'linear');
-CAM = { x: 640, y: S.title.oy + 380, z: 1 };
+setCam({ x: 640, y: S.title.oy + 380, z: 1 });
 inSet(S.title);
 screenRect(110, 100, 1060, 170, '#ffffff', [[1.0, 8]], { r: 30, ink: true, opacity: 0.92 });
 pop('MỐI LƯƠNG DUYÊN TỪ VIỆC MAI MỐI', 640, 170, 50, '#e0645a', [[1.0, 8]], { outline: '#ffffff', olw: 10 });
@@ -1184,7 +477,7 @@ A(C.mvBig_vroom, 'tremble', { duration: 1.8 });
 {
   const oy = S.vroom.oy, [j0, j1] = jitter(T, T + 1.8, 0.06);
   for (const [i, w] of [[0, j0], [1, j1]]) pop('DẬY NGAY!!!', 760 + i * 14, 200 + i * 8, 96, '#e0504a', w, { olw: 12 });
-  cue('m03', T, 1); cue('s_rumble', T, 0.6);
+  cue('m03', T, 1); cue('s_drum', T, 0.9);
   for (let i = 0; i < 4; i++) cloud(260 + i * 60, oy + 40 + (i % 2) * 30, 0.5, '#9a9aa6', { depth: 80000, when: [[T, T + 1.9]] });
 }
 hold(1.9);
@@ -1314,7 +607,7 @@ inSet(S.chi);
   for (let i = 0; i < 18; i++) bar(640, oy + 360, 900, 30, i * 20, '#3b2f48');
   text(640, oy + 170, 'CHỊ???', 170, '#e0504a', { when: [[t0 + 0.3, t0 + 5.2]], outline: '#ffffff', olw: 12 });
   cut(S.chi);
-  musicBed(null); sfx('s_scratch', 0, 0.7);
+  musicBed(null); sfx('s_boss', 0, 0.8);
   A(C.v_chi, 'tremble', { duration: 1.4 }, t0 + 0.3);
   text(1250, oy + 680, '(Vân hơn Hoàng đúng 1 tuổi)', 24, '#ffffff', { align: 'right', when: [[t0 + 1.4, t0 + 5.2]] });
   hold(5.2);
@@ -1354,7 +647,7 @@ hold(0.8);
 say(C.h_cafe, 'Vân làm ở khu nào?', 2.0, { gesture: true }); hold(2.2);
 say(C.v_cafe, 'Quận 2.', 1.4); hold(1.6);
 expr(C.h_cafe, 'surprised', T, 1.0);
-say(C.h_cafe, 'Ơ, gần nhà em lắm, đi tầm 10 phút là tới!', 3.0, { gesture: true }); hold(3.2);
+say(C.h_cafe, 'Ơ, gần nhà mình lắm, đi tầm 10 phút là tới!', 3.0, { gesture: true }); hold(3.2);
 // Map pop-up
 sfx('s_bubble', 0.1, 0.6);
 showCard(card((x, y) => {
@@ -1711,37 +1004,13 @@ A(C.h_end, 'sit', { duration: 12 }); A(C.v_end, 'sit', { duration: 12 });
 pan(S.end, 640, 440, 1.4, 3.0);
 A(C.h_end, 'gesture', { duration: 2 }, T + 0.6); A(C.v_end, 'nod', { duration: 2 }, T + 1.2);
 hold(3.2);
-CAM = { x: 640, y: S.end.oy + 440, z: 1.4 };
+setCam({ x: 640, y: S.end.oy + 440, z: 1.4 });
 screenRect(150, 100, 980, 100, '#ffffff', [[T, T + 6]], { r: 30, ink: true, opacity: 0.92 });
 pop('Và thế là… buổi hẹn hò đầu tiên bắt đầu.', 640, 150, 44, '#e0645a', [[T, T + 6]], { olw: 8 });
-cue('n14', T + 0.1); stretch += Math.max(0, clip('n14') + 0.4 - 3.0);
-hold(3.0);
+cue('n14', T + 0.1);
+hold(3.0 + Math.max(0, clip('n14') + 0.4 - 3.0));
 pop('Còn tiếp…', 1090, 640, 36, '#3b3b48', [[T, T + 3]], { olw: 6 });
 hold(3.0);
-const TOTAL = r2(T);
-musicBed(null, 0, TOTAL + 0.3);
-
-// Stable sort by start time.
-const sorted = actions.map((a, i) => [a, i]).sort((p, q) => p[0].at - q[0].at || p[1] - q[1]).map((p) => p[0]);
-for (const a of sorted) for (const k of Object.keys(a)) if (a[k] === undefined) delete a[k];
-
-const j = (v) => JSON.stringify(v);
-const lines = [
-  '# "Chuyện tình Hoàng & Vân", Tập 1: Mẹ dắt đi xem mắt; generated by tap-1.gen.mjs from the Claude Docs script',
-  '# (one set per location, stacked vertically; the camera cuts between sets; graphic cards on the last row).',
-  `video: ${j({ width: W, height: H, fps: 30, style: 'peg', duration: r2(TOTAL + 0.3), background: '#000000' })}`,
-  'ground: null',
-  'backdrop:',
-  ...backdrop.map((b) => `  - ${j(b)}`),
-  'characters:',
-  ...characters.map((c) => `  - ${j(c)}`),
-  'actions:',
-  ...sorted.map((a) => `  - ${j(a)}`),
-];
-writeFileSync(OUT, lines.join('\n') + '\n');
-// Audio cue sheet for the mixer (mix.mjs).
-writeFileSync(OUT.replace(/\.ya?ml$/, '.cues.json'), JSON.stringify({ duration: r2(TOTAL + 0.3), cues: cues.sort((a, b) => a.at - b.at) }, null, 1) + '\n');
 const missing = Object.values(VOICE).filter((k) => !voiced.has(k));
 if (missing.length) console.log('voice lines never placed: ' + missing.join(', '));
-console.log(MARKS.join('  '));
-console.log(`wrote ${OUT}: ${backdrop.length} shapes, ${characters.length} characters, ${sorted.length} actions, ${TOTAL}s`);
+writeFilm(EPISODE, { title: 'Tập 1: Mẹ dắt đi xem mắt', outScale: 1.5 });

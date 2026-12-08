@@ -6,16 +6,24 @@ import {
   shake, card, sparkle, cam, narrateK, clockFace, mix, rnd, scooter, group, tree, say, writeFilm,
 } from '../kit/index.mjs';
 import { tickBox, steam, sweat, flame, helmet } from '../kit/assets/effects.mjs';
-import { DIN, kitchen, COOK, TOP, PAN } from '../kit/assets/food-and-kitchen.mjs';
-import { park, leaves, benchPair, BEN } from '../kit/assets/park-bench.mjs';
+import * as nhaHoang from '../kit/places/nha-hoang.mjs';
+import { DIN, kitchen, COOK, TOP, PAN } from '../kit/places/nha-hoang.mjs';
+import { park, leaves, benchPair, BEN } from '../kit/assets/gia-dinh-park.mjs';
 import { chatPhone } from '../kit/assets/phone-chat.mjs';
 import {
   sky, scroll, scooterRide, bitexco, cityHall, inkO, bus, deckY, stars, opera, streetLamp, notreDame, postOffice, BUS, riders,
   wind, towers, majestic, flyHair, landmark81,
 } from '../kit/assets/saigon.mjs';
 
+import { truck, phuMyWide, phuMyDeck, villa, terrace, drink, hairClip, starWide, starDeck } from '../kit/assets/quan-7.mjs';
+
 const EPISODE = 'tap-4';
-// Clips are recorded after the picture is approved; until then every line keeps its default length.
+// A closed hand, with no arm: (x, y) is its middle.
+const fist = (x, y, s, skin, o) => {
+  rect(x - 25 * s, y - 21 * s, 50 * s, 44 * s, skin, { r: 17 * s, ink: true, ...o });
+  for (const q of [-8, 2, 12]) rect(x + q * s, y - 10 * s, 3 * s, 15 * s, '#8a5a42', { r: 1.5, ...o });
+  ellipse(x - 12 * s, y + 8 * s, 13 * s, 8 * s, skin, { ink: true, stroke: INK, lw: 1.8, ...o });
+};
 loadAudio(EPISODE, {
   'Lần đầu tiên trổ tài trước mặt Vân.': 'n01',
   'Hoàng đã chuẩn bị rất kỹ.': 'n02',
@@ -33,6 +41,19 @@ loadAudio(EPISODE, {
   'Ừ… e-em.': 'h02',
   'Hoàng lên kế hoạch tỏ tình hai lần.': 'n07',
   'Cuối cùng, người nói ra lại là Vân.': 'n08',
+  'Bla bla bla…': 'h03',
+  'Ừa, bla bla!': 'v07',
+  'Bla bla, rồi bla bla…': 'h04',
+  'Thiệt hả?': 'v08',
+  'Thiệt. Bla bla bla!': 'h05',
+  'Hoàng muốn giới thiệu Vân với mấy anh chị em họ.': 'n09',
+  'Chưa chính thức gì đâu nha.': 'n10',
+  'Hơn một tiếng chạy xe, người muốn rã rời.': 'n11',
+  'Lần này, Vân là người nắm tay trước.': 'n12',
+  'Cả nhà ơi, đây là Vân!': 'h06',
+  'Dạ, em chào anh chị!': 'v09',
+  'Cậu ơi, mua kẹp tóc đi!': 'k01',
+  'Lấy cậu hai cái!': 'h07',
 });
 
 const SHOW = (c, at = T) => A(c, 'appear', { duration: 0.02 }, at);
@@ -105,17 +126,12 @@ const chunk = (x, y, s, o, deg = 0) => {
 
 const dining = (S) => {
   const oy = S.oy;
-  rect(-40, oy - 40, W + 80, H + 80, '#f9e6cf'); rect(-40, oy + 560, W + 80, 200, '#cf9f72'); rect(-40, oy + 546, W + 80, 14, '#a8774e');
-  for (let i = 0; i < 8; i++) rect(i * 180 - 30, oy + 560, 2, 200, '#b98a5e');
-  // Window at dusk, family photo; nobody else home
-  rect(90, oy + 100, 220, 200, '#ffffff', { r: 6, ink: true }); rect(102, oy + 112, 196, 176, '#f7b98a'); circle(220, oy + 220, 34, '#ffe08a'); rect(196, oy + 112, 8, 176, '#ffffff');
-  rect(395, oy + 60, 150, 110, '#8a5a36', { r: 4, ink: true }); rect(405, oy + 70, 130, 90, '#fff6e6');
-  for (const [x, f, hr] of [[441, '#6b8fb5', '#3a3a3a'], [497, '#6fb5a0', '#2b1e19']]) { ellipse(x, oy + 144, 20, 16, f); circle(x, oy + 112, 17, '#f0c9a0', { ink: true, stroke: INK, lw: 1.5 }); ellipse(x, oy + 101, 17, 8, hr); }
-  text(470, oy + 190, '(về Bắc rồi)', 18, '#a8774e');
+  // Hoàng's dining room at dusk; nobody else home
+  nhaHoang.diningRoom(S, { dusk: true });
+  text(565, oy + 254, '(về Bắc rồi)', 18, '#a8774e');
   // Pendant lamp with a pool of light
   for (const [r, op] of [[330, 0.14], [230, 0.16]]) circle(640, oy + 350, r, '#fff3c4', { opacity: op });
   rect(638, oy - 40, 4, 130, '#6b5a4a'); poly([[574, oy + 150], [706, oy + 150], [672, oy + 88], [608, oy + 88]], '#e0645a', { ink: true });
-  pottedPlant(60, oy + 590, 1.1); pottedPlant(1220, oy + 590, 1.1);
   cafeChair(DIN.h, oy + 600, 1.35, 1, 540); cafeChair(DIN.v, oy + 600, 1.35, -1, 540);
   // Table: legs, edge band, top
   for (const x of [470, 786]) rect(x, oy + 500, 24, 150, '#8a5a36', { ink: true, depth: 598 });
@@ -476,9 +492,7 @@ const lightFlash = (t, fill, dur = 1.2) => {
 mark('c6');
 {
   const S = newSet('chat6'), oy = S.oy, t0 = T;
-  rect(-40, oy - 40, W + 80, H + 80, '#f4ecdc'); rect(-40, oy + 610, W + 80, 150, '#dcc3a0'); rect(-40, oy + 598, W + 80, 12, '#cbb08a');
-  rect(90, oy + 80, 200, 150, '#cfe9f7', { r: 6, ink: true }); cloud(160, oy + 140, 0.6, '#ffffff'); rect(186, oy + 80, 8, 150, '#ffffff');
-  sofa(60, 620, oy + 480, oy + 620, '#e0a05a', 500);
+  nhaHoang.sofaCorner(S);
   const h = castIn(S, 'hHome', { x: 340, y: 536, scale: 2.0, facing: 'right', expression: 'sad' });
   A(h, 'sit', { duration: 20 }, t0);
   const ph = chatPhone(oy);
@@ -1068,7 +1082,7 @@ const GLOW = ['#ff6a8a', '#ffb04a', '#ffe14d', '#7dff9a', '#6ac8ff', '#c08aff'];
   hold(dur);
 }
 
-// Cảnh 12 — Udon và ngày 2/5 (3:10–3:28)
+// Cảnh 12 — Udon
 mark('c12');
 {
   // 12a: the udon shop
@@ -1098,34 +1112,461 @@ mark('c12');
   cue('s_slurp', t0 + 0.9, 0.6); cue('s_slurp', t0 + 3.1, 0.6);
   musicBed('m_main', 0.16);
   fadeK('#000000', 1, 0, t0, 0.35, 99000);
+  fadeK('#000000', 0, 1, end - 0.35, 0.35, 99500);
+  hold(dur);
+}
+// ======================= Quận 7 =======================
+// Cảnh 13 — Lên quận 7: the plan on a map, the long ride, Phu My bridge
+mark('c13');
+{
+  // 13a: the plan. Hoàng's home lies between Vân's and District 7, so he doubles back past it
+  const t0 = T, dur = 14.4, end = t0 + dur;
+  // Screen units: east to the right, as on the real map
+  const out = [[850, 280], [700, 340], [560, 330], [400, 360], [262, 350], [212, 290], [220, 200]];
+  const back = out.slice().reverse().map(([x, y], i, l) => (i === 0 || i === l.length - 1 ? [x, y] : [x + (i < 3 ? 14 : 0), y + 14]));
+  const south = [[850, 280], [900, 350], [880, 430], [770, 520], [660, 560], [560, 570]];
+  const legs = [[out, '#f2802a', t0 + 2.6, 0.4], [back, '#f07a9a', t0 + 5.9, 0.4], [south, '#e0304a', t0 + 9.6, 0.4]];
+  const PASS = t0 + 8.3;
+  const c = card((x, y) => {
+    rect(x - 60, y - 60, W + 120, H + 120, '#f6ecd2');
+    for (let i = 0; i < 7; i++) bar(x - 80, y + 60 + i * 110, 1460, 14, i % 2 ? 86 : 94, '#fffaf0');
+    for (let i = 0; i < 10; i++) bar(x - 40 + i * 140, y + 780, 900, i % 3 ? 8 : 20, i % 2 ? 4 : -3, '#fffaf0');
+    for (let i = 0; i < 26; i++) rect(x + ((i * 211) % 1240), y + ((i * 137) % 680), 44, 34, i % 4 ? '#eadcb8' : '#c4e0a8', { r: 6 });
+    // Saigon River, and the smaller Vam Thuat the iron bridge crosses
+    const water = (pts, w) => pts.slice(1).forEach(([bx, by], n) => { const [ax, ay] = pts[n]; bar(x + ax, y + ay, Math.hypot(bx - ax, by - ay), w, (Math.atan2(bx - ax, ay - by) * 180) / Math.PI, '#9fd3ea'); circle(x + bx, y + by, w / 2, '#9fd3ea'); });
+    water([[500, -60], [470, 120], [530, 230], [560, 340], [640, 420], [740, 470], [775, 530], [720, 620], [760, 780]], 54);
+    water([[520, 220], [400, 270], [300, 260], [200, 295], [80, 270], [-60, 310]], 28);
+    // Little bridges where the road crosses
+    const br = (bx, by, a) => { bar(x + bx - Math.sin((a * Math.PI) / 180) * 34, y + by + Math.cos((a * Math.PI) / 180) * 34, 68, 30, a, '#8a94a3', { depth: 4 }); bar(x + bx - Math.sin((a * Math.PI) / 180) * 34, y + by + Math.cos((a * Math.PI) / 180) * 34, 68, 22, a, '#e8ecf2', { depth: 4.5 }); };
+    br(215, 293, 0); br(560, 335, 88); br(770, 520, 230);
+    for (const [pts, fill, at, d] of legs) pts.slice(1).forEach(([bx, by], n) => {
+      const [ax, ay] = pts[n];
+      bar(x + ax, y + ay, Math.hypot(bx - ax, by - ay), 10, (Math.atan2(bx - ax, ay - by) * 180) / Math.PI, fill, { depth: 5, when: [[at + n * d, 9999]] });
+      circle(x + bx, y + by, 5, fill, { depth: 6, when: [[at + n * d + d, 9999]] });
+    });
+    const pin = (px, py, fill, name, name2, at, dx, dy) => springIn(at, 9999, (k, when) => {
+      poly([[x + px - 22 * k, y + py - 44 * k], [x + px + 22 * k, y + py - 44 * k], [x + px, y + py]], fill, { ink: true, depth: 20, when });
+      circle(x + px, y + py - 54 * k, 27 * k, fill, { ink: true, depth: 20, when });
+      circle(x + px, y + py - 54 * k, 12 * k, '#ffffff', { depth: 21, when });
+      text(x + px + dx, y + py + dy, name, 32 * k, '#3b3b48', { depth: 22, when, outline: '#ffffff', olw: 8 });
+      text(x + px + dx, y + py + dy + 32, name2, 22 * k, '#6a6a7a', { depth: 22, when, outline: '#ffffff', olw: 6 });
+    });
+    pin(850, 280, '#4a7bd0', 'nhà Hoàng', 'Tây Hòa, quận 9 cũ', t0 + 0.4, 160, -56);
+    pin(220, 200, '#f07a9a', 'nhà Vân', 'Vườn Lài, quận 12', t0 + 1.0, 150, -56);
+    pin(560, 570, '#3fa35a', 'QUẬN 7', '', t0 + 1.6, -120, -20);
+    for (const [px, py, l, at] of [[120, 345, 'cầu sắt', t0 + 4.2], [300, 402, 'Nguyễn Thái Sơn', t0 + 4.0], [1030, 400, 'đường Đỗ Xuân Hợp', t0 + 9.8], [900, 560, 'cầu Phú Mỹ', t0 + 10.6]]) text(x + px, y + py, l, 26, '#2f6a8a', { depth: 22, outline: '#ffffff', olw: 7, when: [[at, 9999]] });
+    // The scooter hops along the route
+    const ico = (px, py, when) => {
+      circle(x + px, y + py - 30, 30, '#ffffff', { ink: true, depth: 30, when });
+      for (const a of [-13, 14]) circle(x + px + a, y + py - 20, 7, '#2b2d33', { depth: 31, when });
+      poly([[x + px - 20, y + py - 36], [x + px + 2, y + py - 36], [x + px + 8, y + py - 46], [x + px + 14, y + py - 46], [x + px + 18, y + py - 24], [x + px - 20, y + py - 24]], '#d9413a', { ink: true, lw: 1.5, stroke: INK, depth: 31, when });
+    };
+    const stops = [[t0 + 2.0, 850, 280]];
+    for (const [pts, , at, d] of legs) pts.slice(1).forEach(([bx, by], n) => { const [ax, ay] = pts[n]; for (let i = 1; i <= 4; i++) stops.push([at + n * d + (d * i) / 4, ax + ((bx - ax) * i) / 4, ay + ((by - ay) * i) / 4]); });
+    stops.forEach(([at, px, py], i) => ico(px, py, [[at, stops[i + 1]?.[0] ?? 9999]]));
+  });
+  cam(c.x, c.y, 1);
+  fadeK('#000000', 1, 0, t0, 0.35, 99000);
+  pill('Vài hôm sau · kế hoạch: lên quận 7', 640, 50, 640, 32, '#e0702a', t0 + 0.2, end);
+  const step = (l, a, b, fill) => pill(l, 740, 114, 500, 28, fill, a, b);
+  step('1. Hoàng qua đón Vân', t0 + 2.4, t0 + 5.7, '#e0702a');
+  step('2. Vòng ngược lại ngang nhà Hoàng', t0 + 5.7, t0 + 9.4, '#d0507a');
+  step('3. Rồi mới xuống quận 7', t0 + 9.4, end, '#e0304a');
+  popK('ủa, về lại chỗ cũ?!', 1050, 340, 40, '#ffe14d', [[PASS, PASS + 1.4]], { outline: '#4a2a1a', olw: 10 });
+  cue('s_boing', PASS, 0.6);
+  narrateK(['"Hoàng muốn giới thiệu Vân với mấy anh chị em họ."'], t0 + 1.0, [3.4]);
+  narrateK(['"Chưa chính thức gì đâu nha."'], t0 + 4.8, [2.4]);
+  for (const at of [0.4, 1.0, 1.6]) cue('s_pop', t0 + at, 0.5);
+  pill('tổng cộng hơn 1 TIẾNG', 1010, 640, 400, 34, '#e0304a', t0 + 12.2, end);
+  cue('s_ting', t0 + 12.2, 0.6);
+  hold(dur);
+}
+// The clock label on the ride shots
+const rideClock = (line, a, b) => pill(line, 170, 60, 270, 30, '#3a5a8a', a, b);
+{
+  // 13b: back over the iron bridge with Vân, both fresh
+  const S = newSet('q7a'), oy = S.oy, t0 = T, dur = 3.8;
+  sky(S, '#8fd0f5', '#ffe9c4');
+  rect(-60, oy + 400, W + 120, 150, '#7fb8c8');
+  group(scroll(t0, dur, -300), () => { towers(-40, 1800, oy + 404, 33, 110, '#a9bccb'); });
+  rect(-60, oy + 540, W + 120, 240, '#7d7f88');
+  rect(-60, oy + 524, W + 120, 20, '#5a6a5c');
+  // Steel truss sliding past
+  group(scroll(t0, dur, -2600), () => {
+    rect(-80, oy + 110, 4400, 22, '#6f8a74', { ink: true });
+    rect(-80, oy + 500, 4400, 18, '#6f8a74', { ink: true });
+    for (let i = 0; i < 17; i++) {
+      const x = -60 + i * 260;
+      for (const [a, b] of [[0, 260], [260, 0]]) bar(x + a, oy + 508, Math.hypot(260, 376), 14, (Math.atan2(b - a, 376) * 180) / Math.PI, '#7f9a84', { ink: true });
+      rect(x - 9, oy + 120, 18, 392, '#5f7a64', { ink: true });
+    }
+    for (let i = 0; i < 42; i++) rect(-60 + i * 104, oy + 552, 4, 220, '#6a6c75');
+  });
+  const [, v] = scooterRide(S, 'q7a', ['hQ7', 'vQ7']);
+  expr(v, 'happy', t0);
+  cut(S, 560, 400, 1.15);
+  sfx('s_scooter', 0, 0.22, { loop: true, len: 17 });
+  rideClock('phút thứ 25', t0 + 0.1, t0 + dur);
+  popK('CẦU SẮT', 980, 655, 60, '#ffffff', [[t0 + 0.4, t0 + dur]], { outline: '#3a5a44', olw: 12 });
+  for (let k = 0; k < 2; k++) popK('la la la~', 860, 210 - k * 10, 44, '#ffffff', cycle(t0 + 0.4, t0 + dur, 0.3, 2, k), { outline: '#2a6a9a', olw: 10 });
+  A(v, 'hug', { duration: 24 }, t0 + 0.2);
   hold(dur);
 }
 {
-  // 12b: the ride home
+  // 13b2: past Hoàng's own home again
+  const S = newSet('q7b'), oy = S.oy, t0 = T, dur = 4.2;
+  sky(S, '#8fd0f5', '#ffe4b8');
+  rect(-60, oy + 540, W + 120, 240, '#8f97a3');
+  rect(-60, oy + 516, W + 120, 28, '#d9d2c4');
+  group(scroll(t0, dur, -1500), () => {
+    for (let i = 0; i < 18; i++) {
+      const x = -60 + i * 170, hh = 170 + rnd(i + 3) * 120, home = i === 9 || i === 10;
+      if (home) continue;
+      rect(x, oy + 516 - hh, 150, hh, ['#a8d8c8', '#f6d58a', '#f2c4a0', '#c9b8e8'][i % 4], { ink: true });
+      for (let r = 0; r < 3; r++) for (const q of [22, 88]) rect(x + q, oy + 534 - hh + r * 54, 38, 34, '#ffffff', { r: 4, ink: true, stroke: INK, lw: 1.4 });
+    }
+    // The house itself
+    nhaHoang.facade(1480, oy + 516, { label: 'NHÀ HOÀNG' });
+  });
+  group(scroll(t0, dur, -4200), () => { for (let i = 0; i < 36; i++) rect(i * 160, oy + 650, 76, 9, '#ffffff'); });
+  const [h, v] = scooterRide(S, 'q7b', ['hQ7', 'vQ7']);
+  A(v, 'hug', { duration: 24 }, t0 - 1);
+  expr(h, 'happy', t0); expr(h, 'surprised', t0 + 1.4); expr(h, 'sad', t0 + 2.8);
+  expr(v, 'happy', t0); expr(v, 'surprised', t0 + 1.8);
+  cut(S, 640, 380, 1.05);
+  rideClock('phút thứ 45', t0 + 0.1, t0 + dur);
+  popK('ủa, nhà mình nè…', 900, 170, 44, '#ffffff', [[t0 + 1.4, t0 + 2.8]], { outline: '#3a5a8a', olw: 10 });
+  popK('mới được nửa đường', 900, 170, 44, '#ffe14d', [[t0 + 2.8, t0 + dur]], { outline: '#4a2a1a', olw: 10 });
+  popK('ĐƯỜNG ĐỖ XUÂN HỢP →', 930, 655, 46, '#ffffff', [[t0 + 2.0, t0 + dur]], { outline: '#4a5a6a', olw: 11 });
+  cue('s_boing', t0 + 1.4, 0.6);
+  hold(dur);
+}
+{
+  // 13c: the whole bridge, the scooter tiny
+  const S = newSet('phuMyW'), oy = S.oy, t0 = T, dur = 4.6;
+  phuMyWide(S);
+  for (const [a, f, sp] of [[-300, '#4fa3d1', 1200], [-760, '#f2994a', 1500]]) group(scroll(t0, dur, sp), () => truck(a + 400, oy + 402, 0.32, f, { depth: 498 }));
+  group(scroll(t0, dur, 620), () => {
+    scooter(330, oy + 396, 0.42, { depth: 506, color: '#d9413a' });
+    helmet(335, oy + 345, 0.44, '#4a7bd0', { depth: 507 });
+    helmet(309, oy + 354, 0.36, '#ff9fbf', { depth: 507 });
+  });
+  for (const [base, x, k] of [['vQ7', 308, 0.37], ['hQ7', 333, 0.45]]) {
+    const c = castIn(S, base, { idSuffix: 'pm', x, y: 396, scale: k, facing: 'right', expression: 'happy', shadow: false });
+    A(c, 'sit', { duration: 10 }, t0);
+    A(c, 'move', { to: { x: x + 620, y: oy + 396 }, duration: dur, easing: 'linear' }, t0);
+  }
+  cut(S, 520, 400, 1.4);
+  cam(640, oy + 360, 1.0, dur - 0.8, 'easeInOut', t0 + 0.1);
+  popK('CẦU PHÚ MỸ', 640, 655, 60, '#ffffff', [[t0 + 0.9, t0 + dur]], { outline: '#1d4868', olw: 12 });
+  rideClock('phút thứ 65', t0 + 0.1, t0 + dur);
+  hold(dur);
+}
+{
+  // 13d: on the deck, wind and container trucks
+  const S = newSet('phuMyD'), oy = S.oy, t0 = T, dur = 5.6, TR = t0 + 1.6;
+  phuMyDeck(S, t0, dur);
+  const [h, v] = scooterRide(S, 'q7d', ['hQ7', 'vQ7']);
+  expr(v, 'surprised', t0);
+  wind(S, t0, t0 + dur, 16);
+  group({ when: [[TR, TR + 2.0]], drift: { at: r2(TR), for: 1.9, dx: 2500, dy: 0, easing: 'linear' } }, () => truck(-420, oy + 776, 2.0, '#3f8fb8', { depth: 2000 }));
+  for (let k = 0; k < 2; k++) popK('BRỪMMMM', 640, 560 - k * 8, 70, '#ffe14d', cycle(TR + 0.3, TR + 1.6, 0.1, 2, k), { outline: '#4a2a1a', olw: 12 });
+  cut(S, 560, 400, 1.15);
+  shake(TR + 0.5, 10); shake(TR + 0.9, 8);
+  cue('s_truck', TR + 0.2, 0.9);
+  sfx('s_wind', 0, 0.5, { loop: true, len: dur });
+  A(v, 'hug', { duration: 24 }, TR + 0.4);
+  A(h, 'tremble', { duration: 1.2 }, TR + 0.4);
+  expr(h, 'scared', TR + 0.4); expr(v, 'scared', TR + 0.4);
+  expr(h, 'neutral', TR + 2.6); expr(v, 'neutral', TR + 2.6);
+  rideClock('trên cầu Phú Mỹ', t0 + 0.1, t0 + dur);
+  popK('gió quá trời gió', 900, 130, 36, '#ffffff', [[t0 + 0.3, TR]], { outline: '#1d4868', olw: 9 });
+  popK('xe container…', 900, 130, 36, '#ffffff', [[TR + 1.4, t0 + dur]], { outline: '#1d4868', olw: 9 });
+  hold(dur);
+}
+{
+  // 13e: an hour in, both worn out
+  const S = newSet('q7e'), oy = S.oy, t0 = T, dur = 6.4;
+  sky(S, '#9fd0ea', '#ffd9a0');
+  circle(1080, oy + 190, 60, '#ffe08a');
+  rect(-60, oy + 540, W + 120, 240, '#8f97a3');
+  rect(-60, oy + 516, W + 120, 28, '#d9d2c4');
+  group(scroll(t0, dur, -1300), () => {
+    for (let i = 0; i < 18; i++) {
+      const x = -60 + i * 190, hh = 220 + rnd(i + 8) * 190;
+      rect(x, oy + 516 - hh, 130, hh, mix('#c9d6e4', '#e8e0d4', rnd(i)), { ink: true });
+      for (let r = 0; r < 5; r++) for (const q of [18, 74]) rect(x + q, oy + 536 - hh + r * 46, 38, 24, '#8fb8d0', { r: 3 });
+    }
+  });
+  group(scroll(t0, dur, -3200), () => { for (let i = 0; i < 30; i++) rect(i * 160, oy + 650, 76, 9, '#ffffff'); });
+  const [h, v] = scooterRide(S, 'q7e', ['hQ7', 'vQ7']);
+  A(v, 'hug', { duration: 24 }, t0);
+  expr(h, 'sad', t0); expr(v, 'sad', t0);
+  A(h, 'tremble', { duration: 1.6 }, t0 + 0.6); A(h, 'tremble', { duration: 1.6 }, t0 + 3.0);
+  // Souls leaving
+  for (const [x, y, at] of [[510, 420, 1.4], [400, 450, 2.0]]) for (let k = 0; k < 2; k++) group({ when: cycle(t0 + at, t0 + dur, 0.4, 2, k), drift: { at: r2(t0 + at), for: 4, dx: -50, dy: -170, easing: 'easeOut' } }, () => {
+    const w = k ? 5 : -5;
+    poly([[x, oy + y], [x - 16, oy + y - 30], [x - 20, oy + y - 64], [x, oy + y - 84], [x + 20, oy + y - 64], [x + 12 + w, oy + y - 30], [x + 14 - w, oy + y - 10]], '#ffffff', { ink: true, opacity: 0.85, depth: 3000 });
+    for (const e of [-7, 7]) circle(x + e, oy + y - 60, 3, INK, { depth: 3001 });
+  });
+  for (const [i, [x, y]] of [[560, 420], [455, 450], [585, 452]].entries()) for (let k = 0; k < 3; k++) sweat(x + k * 3, oy + y + k * 10, 0.9, { depth: 2900, when: cycle(t0 + 0.2 + i * 0.15, t0 + dur, 0.2, 3, k) });
+  cut(S, 520, 430, 1.55);
+  rideClock('phút thứ 80…', t0 + 0.1, t0 + dur);
+  popK('ê mông…', 930, 210, 40, '#ffffff', [[t0 + 0.8, t0 + 2.8]], { outline: '#3a5a8a', olw: 9 });
+  popK('mỏi lưng…', 250, 250, 40, '#ffffff', [[t0 + 1.8, t0 + 3.8]], { outline: '#a03a6a', olw: 9 });
+  for (let k = 0; k < 2; k++) popK('RÃ RỜI', 980, 330 + k * 4, 96, '#ffe14d', cycle(t0 + 3.4, t0 + dur, 0.12, 2, k), { outline: '#8a3a10', olw: 16 });
+  cue('s_fail', t0 + 3.4, 0.6);
+  narrateK(['"Hơn một tiếng chạy xe, người muốn rã rời."'], t0 + 2.6, [3.4]);
+  hold(dur);
+}
+
+// Cảnh 14 — Nhà chị Hiếu
+mark('c14');
+{
+  // 14a: the villa
+  const S = newSet('villa'), oy = S.oy, t0 = T, dur = 4.4;
+  villa(S);
+  for (const [base, x, y, s, to, d] of [['hQ7', -220, 664, 1.5, 480, 0], ['vQ7', -300, 670, 1.27, 340, 0.2]]) {
+    const c = castIn(S, base, { idSuffix: 'vl', x, y, scale: s, facing: 'right', expression: 'sad' });
+    A(c, 'walk', { to: { x: to, y: oy + y }, duration: 2.0 }, t0 + 0.2 + d);
+    A(c, 'tremble', { duration: 0.6 }, t0 + 2.3 + d);
+    expr(c, 'surprised', t0 + 2.7);
+    expr(c, 'happy', t0 + 3.4);
+  }
+  for (let k = 0; k < 2; k++) popK('lảo đảo', 330, 400 - k * 8, 34, '#ffffff', cycle(t0 + 1.0, t0 + 2.6, 0.2, 2, k), { outline: '#4a6a3a', olw: 8 });
+  popK('biệt thự luôn!', 420, 400, 42, '#ffe14d', [[t0 + 2.8, t0 + dur]], { outline: '#4a2a1a', olw: 11 });
+  cut(S, 560, 420, 1.15);
+  cam(640, oy + 360, 1.0, 2.2, 'easeInOut', t0 + 0.1);
+  pill('Nhà chị Hiếu · Gamin Coffee', 640, 56, 440, 32, '#2f6a52', t0 + 0.4, t0 + dur);
+  sfx('s_birds', 0, 0.4, { loop: true, len: 20 });
+  hold(dur);
+}
+// The family round the table, reused for the shots below
+const familyTable = (id) => {
+  const S = newSet(id), F = {};
+  terrace(S);
+  // The bench they sit on
+  rect(225, S.oy + 566, 750, 20, '#9a6a42', { r: 6, ink: true, depth: 690 });
+  for (const x of [250, 590, 930]) rect(x, S.oy + 586, 20, 60, '#7a5232', { ink: true, depth: 689 });
+  for (const [key, base, x, s, sit, face] of [['hieu', 'hieu', 130, 1.5, 0, 'right'], ['cuong', 'cuong', 290, 1.55, 1, 'right'], ['nhung', 'nhung', 420, 1.5, 1, 'right'], ['ngoc', 'ngoc', 550, 1.45, 1, 'right'], ['h', 'hQ7', 760, 1.65, 1, 'left'], ['v', 'vQ7', 910, 1.4, 1, 'left']]) {
+    F[key] = castIn(S, base, { idSuffix: id, x, y: 575, scale: s, facing: face, expression: 'happy', shadow: false });
+    if (sit) A(F[key], 'sit', { duration: 40 }, T);
+  }
+  return [S, F];
+};
+const CUPS = [[240, '#ffb04a'], [370, '#b8d86a'], [500, '#c98a5a'], [700, '#ff8a6a'], [860, '#ffb04a']];
+{
+  // 14b: introductions
+  const [S, F] = familyTable('fam1'), oy = S.oy, t0 = T, dur = 10.2;
+  F.be = castIn(S, 'beNhung', { idSuffix: 'fam1', x: 1140, y: 650, scale: 1.05, facing: 'left', expression: 'happy' });
+  cut(S);
+  for (const [name, sub2, x, y, at] of [['chị Nhung', 'chị họ', 420, 300, 0.4], ['anh Cường', 'chồng chị Nhung', 290, 235, 0.8], ['Ngọc', 'em chị Nhung', 552, 240, 1.2], ['chị Hiếu', 'chủ nhà', 120, 300, 1.6], ['bé 9 tuổi', 'con chị Nhung', 1140, 430, 2.0]]) springIn(t0 + at, t0 + 4.2, (k, when) => {
+    screenK(x - 72 * k, y - 26 * k, 144 * k, 54 * k, '#ffffff', when, { r: 12 * k, ink: true, depth: 79990 });
+    popK(name, x, y - 8 * k, 24 * k, '#e0702a', when, { outline: '#ffffff', olw: 2 });
+    popK(sub2, x, y + 14 * k, 16 * k, '#5a5a6a', when, { outline: '#ffffff', olw: 2 });
+  });
+  for (let i = 0; i < 5; i++) cue('s_pop', t0 + 0.4 + i * 0.4, 0.4);
+  A(F.h, 'gesture', { duration: 1.4 }, t0 + 4.3);
+  say(F.h, 'Cả nhà ơi, đây là Vân!', 1.9, { at: t0 + 4.3 });
+  A(F.v, 'nod', { duration: 1.2 }, t0 + 7.9);
+  say(F.v, 'Dạ, em chào anh chị!', 1.9, { at: t0 + 7.9 });
+  cue('s_ooh', t0 + 6.1, 0.8);
+  for (const [c, d] of [[F.nhung, 0], [F.ngoc, 0.1], [F.cuong, 0.2], [F.hieu, 0.3]]) { expr(c, 'surprised', t0 + 5.8 + d); expr(c, 'wink', t0 + 7.2 + d); A(c, 'nod', { duration: 1.0 }, t0 + 8.8 + d); }
+  for (let k = 0; k < 2; k++) popK('Ồ ồ ồ~~~', 340, 170 - k * 10, 54, '#ffe14d', cycle(t0 + 6.1, t0 + 7.7, 0.14, 2, k), { outline: '#8a3a10', olw: 11 });
+  popK('(chưa chính thức, đừng hỏi)', 900, 690, 28, '#ffffff', [[t0 + 6.4, t0 + dur]], { outline: '#8a5a3a', olw: 8 });
+  hold(dur);
+}
+{
+  // 14c: drinks and small talk
+  const [S, F] = familyTable('fam2'), oy = S.oy, t0 = T, dur = 5.4;
+  cut(S, 600, 400, 1.08);
+  A(F.hieu, 'gesture', { duration: 1.4 }, t0 + 0.2);
+  popK('uống gì nè?', 190, 190, 36, '#ffffff', [[t0 + 0.2, t0 + 1.8]], { outline: '#2f6a86', olw: 9 });
+  CUPS.forEach(([x, f], i) => { springIn(t0 + 1.0 + i * 0.18, 9999, (k, when) => drink(x, oy + 502, 0.95 * k, f, { depth: 720, when })); cue('s_pop', t0 + 1.0 + i * 0.18, 0.4); });
+  for (const [c, line, x, y, at, f] of [[F.nhung, 'bla bla', 450, 190, 2.0, '#ffd3c4'], [F.h, 'bla bla bla', 730, 150, 2.6, '#cfe4ff'], [F.cuong, 'haha', 270, 170, 3.1, '#d6f0e0'], [F.v, 'dạ~', 980, 210, 3.5, '#ffd3e2'], [F.ngoc, 'hihi', 570, 200, 4.0, '#e4d6ff']]) {
+    A(c, 'nod', { duration: 0.9 }, t0 + at);
+    for (let k = 0; k < 2; k++) popK(line, x, y - k * 8, 36, f, cycle(t0 + at, Math.min(t0 + dur, t0 + at + 1.3), 0.2, 2, k), { outline: '#4a3a5a', olw: 9 });
+  }
+  sfx('s_crowd', 1.8, 0.7, { loop: true, len: 3.6 });
+  hold(dur);
+}
+{
+  // 14d: the girl sells hair clips
+  const [S, F] = familyTable('fam3'), oy = S.oy, t0 = T, dur = 6.2;
+  CUPS.forEach(([x, f]) => drink(x, oy + 502, 0.95, f, { depth: 720 }));
+  const be = castIn(S, 'beNhung', { idSuffix: 'fam3', x: 1380, y: 650, scale: 1.15, facing: 'left', expression: 'happy' });
+  A(be, 'run', { to: { x: 1115, y: oy + 650 }, duration: 0.8 }, t0 + 0.1);
+  // Her tray
+  group({ drift: { at: r2(t0 + 0.1), for: 0.8, dx: -265, dy: 0, easing: 'linear' } }, () => {
+    rect(1255, oy + 602, 140, 14, '#b8845a', { r: 4, ink: true, depth: 900 });
+    for (let i = 0; i < 4; i++) hairClip(1274 + i * 34, oy + 586, 0.6, ['#ff6a9a', '#7a8ae8', '#ffb04a', '#6ac48a'][i], { depth: 901 });
+    rect(1278, oy + 616, 94, 36, '#fff3a0', { r: 5, ink: true, stroke: INK, lw: 1.5, depth: 902 });
+    text(1325, oy + 635, 'KẸP TÓC', 20, '#d9502a', { depth: 903 });
+  });
+  cut(S, 850, 440, 1.28);
+  A(F.h, 'turn', { facing: 'right' }, t0 + 0.9);
+  A(F.v, 'turn', { facing: 'right' }, t0 + 1.0);
+  say(be, 'Cậu ơi, mua kẹp tóc đi!', 2.0, { at: t0 + 1.1 });
+  expr(F.h, 'surprised', t0 + 1.3); expr(F.h, 'happy', t0 + 3.0);
+  say(F.h, 'Lấy cậu hai cái!', 1.8, { at: t0 + 3.4 });
+  A(F.h, 'nod', { duration: 1.2 }, t0 + 3.4);
+  expr(F.v, 'surprised', t0 + 3.8);
+  A(be, 'nod', { duration: 1.0 }, t0 + 4.6);
+  cue('s_ting', t0 + 4.4, 0.8);
+  popK('chốt đơn!', 1040, 220, 48, '#ffe14d', [[t0 + 4.6, t0 + dur]], { outline: '#8a3a10', olw: 11 });
+  hold(dur);
+}
+{
+  // 14e: two clips for Vân
+  const S = newSet('clips'), oy = S.oy, t0 = T, dur = 5.2, end = t0 + dur, K = 3.8, hy = oy + 860 - 138 * K;
+  rect(-60, oy - 60, W + 120, H + 120, '#ffe3ec');
+  for (let i = 0; i < 24; i++) heart(40 + (i % 6) * 240, oy + 60 + Math.floor(i / 6) * 190, 14, '#ffcfdd');
+  const v = castIn(S, 'vQ7', { idSuffix: 'cl', x: 620, y: 860, scale: K, facing: 'right', expression: 'surprised', shadow: false });
+  // The clips fly in and settle in her hair
+  for (const [i, [x, y, f]] of [[500, 0, '#ff6a9a'], [530, 78, '#7a8ae8']].entries()) {
+    const at = t0 + 0.9 + i * 0.9, yy = hy + 70 + y;
+    for (let n = 0; n < 6; n++) hairClip(x - (5 - n) * 80, yy - Math.sin((n / 5) * Math.PI) * 120, 1.5, f, { depth: 3000, when: [[at - 0.3 + n * 0.05, at - 0.25 + n * 0.05]] });
+    springIn(at, end + 1, (k, when) => hairClip(x, yy, 1.9 * k, f, { depth: 3000, when }));
+    for (let k = 0; k < 2; k++) for (const [dx, dy] of [[-60, -40], [58, -46], [-50, 40]]) sparkle(x + dx, yy + dy, k ? 16 : 9, '#ffe14d', { ink: true, depth: 3001, when: cycle(at + 0.1, end, 0.2, 2, k) });
+    cue('s_pop', at, 0.7); cue('s_ting', at + 0.1, 0.6);
+  }
+  expr(v, 'happy', t0 + 2.0);
+  cue('s_giggle', t0 + 3.0, 0.8);
+  cut(S, 640, 380, 1.0);
+  popK('2 cái kẹp', 1000, 200, 60, '#f0407a', [[t0 + 2.0, end]], { outline: '#ffffff', olw: 12 });
+  popK('xinh xỉu', 1020, 290, 76, '#ff6a9a', [[t0 + 2.7, end]], { outline: '#ffffff', olw: 14 });
+  for (let k = 0; k < 2; k++) popK('(cả nhà: hí hí hí)', 240, 640 - k * 6, 30, '#a0607a', cycle(t0 + 3.0, end, 0.2, 2, k), { outline: '#ffffff', olw: 8 });
+  fadeK('#000000', 0, 1, end - 0.4, 0.4, 99500);
+  hold(dur);
+}
+
+// Cảnh 15 — Cầu Ánh Sao: she takes his hand
+mark('c15');
+// Clips stay in her hair on the walking shots
+const walkClips = (x, y, s) => { for (const [dx, dy, f] of [[-24, 134, '#ff6a9a'], [-21, 115, '#7a8ae8']]) hairClip(x + dx * s, y - dy * s, 0.45 * s, f, { depth: 2000 }); };
+{
+  // 15a: the bridge over the lake
+  const S = newSet('starW'), oy = S.oy, t0 = T, dur = 5;
+  const y = starWide(S, t0, dur), N = 10, x0 = 330, dx = 260;
+  for (const [base, off, k] of [['hQ7', 0, 0.6], ['vQ7', 62, 0.51]]) {
+    const c = castIn(S, base, { idSuffix: 'sw', x: x0 + off, y: y(x0 + off) + 2, scale: k, facing: 'right', expression: 'happy', shadow: false });
+    for (let n = 0; n < N; n++) { const x = x0 + off + (dx * (n + 1)) / N; A(c, 'walk', { to: { x, y: oy + y(x) + 2 }, duration: dur / N }, t0 + (dur * n) / N); }
+  }
+  cut(S, 500, 400, 1.35);
+  cam(640, oy + 360, 1.0, dur - 1.0, 'easeInOut', t0 + 0.1);
+  fadeK('#000000', 1, 0, t0, 0.4, 99000);
+  musicBed('m_love', 0.6);
+  popK('CẦU ÁNH SAO', 640, 655, 60, '#ffffff', [[t0 + 0.9, t0 + dur]], { outline: '#2a2370', olw: 12 });
+  hold(dur);
+}
+{
+  // 15b: walking side by side, she glances over
+  const S = newSet('starD1'), oy = S.oy, t0 = T, dur = 4.4;
+  starDeck(S, t0, dur, -60);
+  const h = castIn(S, 'hQ7', { idSuffix: 's1', x: 370, y: 650, scale: 1.75, facing: 'right', expression: 'happy' });
+  const v = castIn(S, 'vQ7', { idSuffix: 's1', x: 560, y: 656, scale: 1.48, facing: 'right', expression: 'happy' });
+  A(h, 'walk', { to: { x: 690, y: oy + 650 }, duration: dur }, t0);
+  A(v, 'walk', { to: { x: 880, y: oy + 656 }, duration: dur }, t0);
+  group({ drift: { at: r2(t0), for: dur, dx: 320, dy: 0, easing: 'linear' } }, () => walkClips(560, oy + 656, 1.48));
+  cut(S, 540, 410, 1.15);
+  cam(740, oy + 410, 1.15, dur - 0.1, 'linear', t0 + 0.05);
+  expr(v, 'thinking', t0 + 1.4);
+  popK('…', 800, 200, 60, '#ffffff', [[t0 + 1.4, t0 + 2.6]], { outline: '#2a2370', olw: 10 });
+  expr(v, 'wink', t0 + 2.8);
+  popK('(liếc)', 840, 230, 34, '#ffd3e2', [[t0 + 2.8, t0 + dur]], { outline: '#2a2370', olw: 8 });
+  hold(dur);
+}
+{
+  // 15c: close on the hands (fists only)
+  const t0 = T, dur = 4.2, GRAB = t0 + 2.3, end = t0 + dur;
+  const c = card((x, y) => {
+    for (let i = 0; i < 18; i++) rect(x - 60, y - 60 + i * 47, W + 120, 48, mix('#141a48', '#5a4684', i / 17));
+    for (let i = 0; i < 60; i++) for (let k = 0; k < 2; k++) circle(x + ((i * 197) % 1280), y + ((i * 113) % 700), 4 + (i % 3) * 3, ['#ffe9a0', '#ff9ac8', '#8fd8ff'][i % 3], { opacity: k ? 0.5 : 0.25, when: cycle(t0, end, 0.3, 2, k) });
+    const H0 = (hx, hy, when) => fist(x + hx, y + hy, 4.2, '#f2c9a0', { depth: 20, when }), V0 = (vx, vy, when) => fist(x + vx, y + vy, 3.5, '#fde4d4', { depth: 30, when });
+    // Hers edges nearer, backs off, then takes his
+    const path = [[0, 960], [0.5, 900], [0.9, 850], [1.2, 810], [1.45, 850], [1.7, 870], [1.95, 800], [2.15, 730]];
+    path.forEach(([at, vx], i) => V0(vx, 370 + (i % 2) * 12, [[t0 + at, t0 + (path[i + 1]?.[0] ?? 2.3)]]));
+    for (let k = 0; k < 2; k++) H0(480, 380 + k * 14, cycle(t0, GRAB, 0.35, 2, k));
+    H0(540, 380, [[GRAB, 9999]]); V0(640, 385, [[GRAB, 9999]]);
+    for (let i = 0; i < 20; i++) { const a = (i / 20) * Math.PI * 2; for (let k = 0; k < 2; k++) bar(x + 600 + Math.sin(a) * 240, y + 380 - Math.cos(a) * 200, 120 + (i % 2) * 60, 9, (a * 180) / Math.PI, '#fff3a0', { depth: 10, when: cycle(GRAB, end, 0.12, 2, (k + i) % 2) }); }
+    for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2; group({ when: [[GRAB, 9999]], drift: { at: r2(GRAB), for: 1.4, dx: Math.sin(a) * 260, dy: -Math.cos(a) * 180, easing: 'easeOut' } }, () => heart(x + 600, y + 370, 22 + (i % 3) * 6, i % 2 ? '#ff6a9a' : '#ff9ab4', { depth: 8 })); }
+  });
+  cam(c.x - 30, c.y, 1.1);
+  for (let k = 0; k < 2; k++) popK('thình thịch', 260, 160 - k * 8, 46, '#ffb4c8', cycle(t0 + 0.3, GRAB, 0.25, 2, k), { outline: '#2a2350', olw: 10 });
+  slam('NẮM!', 900, 170, 130, '#ffe14d', GRAB, end, '#a03a5a', 20);
+  cue('s_heart', t0 + 0.1, 0.8); cue('s_drum', GRAB, 0.8); cue('s_ting', GRAB + 0.1, 1);
+  shake(GRAB + 0.1, 9);
+  hold(dur);
+}
+{
+  // 15d: pheeeeê
+  const S = newSet('phe'), oy = S.oy, t0 = T, dur = 6.0, end = t0 + dur;
+  for (let i = 0; i < 18; i++) for (let k = 0; k < 2; k++) { const a = (i / 18) * Math.PI * 2, at = (q) => [640 + Math.sin(q) * 1100, oy + 400 - Math.cos(q) * 1100]; poly([[640, oy + 400], at(a), at(a + 0.36)], ['#ffb4d0', '#ffd98a', '#c9a8f2'][(i + k) % 3], { when: cycle(t0, end, 0.5, 2, k) }); }
+  for (let i = 0; i < 16; i++) group({ drift: { at: r2(t0 - rnd(i) * 3), for: 3, dx: i % 2 ? 60 : -60, dy: -860, easing: 'linear', loop: true } }, () => heart(40 + i * 82, oy + 800, 16 + (i % 4) * 8, i % 2 ? '#ff5a8a' : '#ffffff', { opacity: 0.85 }));
+  const h = castIn(S, 'hQ7', { idSuffix: 'ph', x: 580, y: 760, scale: 2.7, facing: 'right', expression: 'surprised', shadow: false });
+  A(h, 'tremble', { duration: 0.9 }, t0);
+  expr(h, 'happy', t0 + 1.0);
+  A(h, 'move', { to: { x: 580, y: oy + 660 }, duration: 3.4, easing: 'easeInOut' }, t0 + 1.0);
+  cut(S);
+  // The word grows longer and longer
+  for (let n = 0; n < 12; n++) popK('PH' + 'Ê'.repeat(n + 1), 640, 110, 104, '#f0407a', [[t0 + 1.0 + n * 0.28, n === 11 ? end : t0 + 1.28 + n * 0.28]], { outline: '#ffffff', olw: 18 });
+  popK('(hồn bay khỏi quận 7)', 1000, 560, 34, '#8a3a6a', [[t0 + 2.4, end]], { outline: '#ffffff', olw: 8 });
+  cue('s_dream', t0 + 0.8, 0.7);
+  musicBed('m_love', 0.5);
+  narrateK(['"Lần này, Vân là người nắm tay trước."'], t0 + 1.6, [3.2]);
+  hold(dur);
+}
+{
+  // 15e: hand in hand; he floats along like a balloon
+  const S = newSet('starD2'), oy = S.oy, t0 = T, dur = 4.4;
+  starDeck(S, t0, dur, -60);
+  const h = castIn(S, 'hQ7', { idSuffix: 's2', x: 370, y: 600, scale: 1.75, facing: 'right', expression: 'happy', shadow: false, hideHand: 'front' });
+  const v = castIn(S, 'vQ7', { idSuffix: 's2', x: 528, y: 656, scale: 1.48, facing: 'right', expression: 'happy', hideHand: 'back' });
+  A(v, 'walk', { to: { x: 848, y: oy + 656 }, duration: dur }, t0);
+  for (let n = 0; n < 5; n++) A(h, 'move', { to: { x: 370 + 64 * (n + 1), y: oy + (n % 2 ? 602 : 580) }, duration: 0.88, easing: 'linear' }, t0 + n * 0.88);
+  // Joined hands between them, in place of his front hand and her back one
+  group({ drift: { at: r2(t0), for: dur, dx: 320, dy: 0, easing: 'linear' } }, () => {
+    circle(445, oy + 566, 14, '#f2c9a0', { ink: true, depth: 1500 });
+    circle(458, oy + 568, 12, '#fde4d4', { ink: true, depth: 1501 });
+  });
+  group({ drift: { at: r2(t0), for: dur, dx: 320, dy: 0, easing: 'linear' } }, () => walkClips(528, oy + 656, 1.48));
+  for (let i = 0; i < 8; i++) group({ when: [[t0, t0 + dur]], drift: { at: r2(t0 - i * 0.3), for: 2.4, dx: -200 - i * 10, dy: -260, easing: 'linear', loop: true } }, () => heart(480, oy + 420, 10 + (i % 3) * 5, i % 2 ? '#ff6a9a' : '#ff9ab4', { depth: 3000 }));
+  cut(S, 540, 410, 1.15);
+  cam(740, oy + 390, 1.15, dur - 0.1, 'linear', t0 + 0.05);
+  popK('(đang bay)', 300, 640, 34, '#ffffff', [[t0 + 1.0, t0 + dur]], { outline: '#2a2370', olw: 8 });
+  fadeK('#000000', 0, 1, t0 + dur - 0.4, 0.4, 99500);
+  hold(dur);
+}
+
+// Cảnh 16 — Ngày 2/5
+mark('c16');
+{
+  // 16a: the ride home
   const S = newSet('ride12'), oy = S.oy, t0 = T, dur = 5.4;
   sky(S, '#14183c', '#4a4080'); stars(S, 30, 200); circle(1030, oy + 110, 32, '#fff4c2');
   rect(-60, oy + 540, W + 120, 240, '#454862'); rect(-60, oy + 520, W + 120, 22, '#6a6d86');
   group(scroll(t0, dur, -900), () => { for (let i = 0; i < 20; i++) { rect(-40 + i * 120, oy + 350, 110, 170, '#2c3060'); rect(-22 + i * 120, oy + 376, 24, 28, '#ffe2a0', { opacity: 0.75 }); rect(26 + i * 120, oy + 430, 24, 28, '#565c90'); } });
   group(scroll(t0, dur, -2200), () => { for (let i = 0; i < 9; i++) streetLamp(140 + i * 420, oy + 530, 310, 0); });
   group(scroll(t0, dur, -2900), () => { for (let i = 0; i < 28; i++) rect(i * 160, oy + 650, 76, 8, '#d9dbe6'); });
-  const [h, v] = scooterRide(S, 'b', ['hBus', 'vBus']);
+  const [h, v] = scooterRide(S, 'b', ['hQ7', 'vQ7']);
   A(v, 'hug', { duration: 24 }, t0 - 3);
   cut(S, 520, 430, 1.6);
   fadeK('#000000', 1, 0, t0, 0.3, 99000);
   sfx('s_scooter', 0, 0.22, { loop: true, len: dur });
   say(v, '2/5 là sinh nhật Vân đó.', 2.8, { at: t0 + 0.9 });
+  musicBed('m_main', 0.16);
   popK('(nói như tiện miệng)', 250, 500, 26, '#ffd3e2', [[t0 + 2.2, t0 + 4.0]], { outline: '#1d2248', olw: 7 });
   expr(h, 'surprised', t0 + 3.9);
   popK('!!!', 660, 130, 80, '#ffe14d', [[t0 + 4.0, t0 + dur]], { outline: '#4a2a1a', olw: 12 }); cue('s_pop', t0 + 4.0, 0.7);
   hold(dur);
 }
 {
-  // 12c: calendars for eyes
+  // 16b: calendars for eyes
   const S = newSet('calEyes'), oy = S.oy, t0 = T, dur = 7.2, end = t0 + dur;
   rect(-60, oy - 60, W + 120, H + 120, '#ffd9c4');
   for (let i = 0; i < 18; i++) { const a = (i / 18) * Math.PI * 2, at = (q) => [600 + Math.sin(q) * 1100, oy + 400 - Math.cos(q) * 1100]; for (let k = 0; k < 2; k++) poly([[600, oy + 400], at(a + k * 0.17), at(a + 0.17 + k * 0.17)], k ? '#ffc4a8' : '#ffe6d4', { when: cycle(t0, end, 0.18, 2, 0).map(([p, q]) => [p, q]).concat(cycle(t0, end, 0.18, 2, 1)) }); }
   const HX = 520, HY = 850, K = 4.6;
-  const h = castIn(S, 'hBus', { idSuffix: 'cal', x: HX, y: HY, scale: K, facing: 'right', expression: 'surprised', shadow: false });
+  const h = castIn(S, 'hQ7', { idSuffix: 'cal', x: HX, y: HY, scale: K, facing: 'right', expression: 'surprised', shadow: false });
   A(h, 'tremble', { duration: 1.0 }, t0); A(h, 'tremble', { duration: 2 }, t0 + 2.0);
   // Helmet stays on
   helmet(HX + 8, oy + HY - 116 * K, 1.0 * K, '#4a7bd0', { depth: 970 });
@@ -1154,10 +1595,10 @@ mark('c12');
 
 // ======================= Hồi 4 — Đèn xanh =======================
 
-// Cảnh 13 — Không hẹn mà gặp (3:28–3:38)
-mark('c13');
+// Cảnh 17 — Không hẹn mà gặp (3:28–3:38)
+mark('c17');
 {
-  // 13a: today's calendar leaf
+  // 17a: today's calendar leaf
   const S = newSet('leaf13'), oy = S.oy, t0 = T, dur = 2.2, end = t0 + dur;
   rect(-60, oy - 60, W + 120, H + 120, '#fdf0dc'); for (let i = 0; i < 12; i++) rect(i * 120 - 20, oy - 60, 4, H + 120, '#f5e2c4');
   rect(410, oy + 90, 460, 520, '#c9a27a', { r: 18, ink: true }); circle(640, oy + 108, 11, '#8a94a3', { ink: true });
@@ -1173,7 +1614,7 @@ mark('c13');
   hold(dur);
 }
 {
-  // 13b: slides at home, then the phone
+  // 17b: slides at home, then the phone
   const S = newSet('desk13'), oy = S.oy, t0 = T, PH = t0 + 2.9, UP = t0 + 5.8, dur = 7.8, end = t0 + dur;
   rect(-60, oy - 60, W + 120, H + 120, '#e7edf6'); rect(-60, oy + 560, W + 120, 220, '#b8c4d6'); rect(-60, oy + 548, W + 120, 12, '#a3b1c6');
   rect(60, oy + 80, 220, 190, '#ffffff', { r: 8, ink: true }); rect(72, oy + 92, 196, 166, '#bfe6fb'); cloud(150, oy + 170, 0.6, '#ffffff'); rect(166, oy + 92, 8, 166, '#ffffff');
@@ -1195,7 +1636,7 @@ mark('c13');
   // Typing hands
   for (let k = 0; k < 2; k++) for (const x of [560, 600]) circle(x, oy + 488 - ((x > 570) === !!k ? 8 : 0), 15, '#f2c9a0', { ink: true, depth: 705, when: cycle(t0, PH, 0.12, 2, k) });
   cue('s_typing', t0 + 0.2, 0.4, { loop: true, len: 2.5 });
-  cut(S, 640, 380, 1.1);
+  cut(S);
   // Phone on the desk
   for (let k = 0; k < 2; k++) rect(296 + k * 8, oy + 498, 84, 14, '#2b2d33', { r: 5, ink: true, depth: 705, when: k ? cycle(PH, PH + 1.2, 0.06, 2, 1) : [[0, PH], ...cycle(PH, PH + 1.2, 0.06, 2, 0), [PH + 1.2, 9999]] });
   for (let k = 0; k < 2; k++) popK('rè rè', 180, 420 - k * 8, 40, '#4a6a9a', cycle(PH, PH + 1.2, 0.15, 2, k), { olw: 9 });
@@ -1213,42 +1654,47 @@ mark('c13');
 }
 
 
-// Cảnh 14 — Vân đồng ý (3:38–3:56)
-mark('c14');
+// Cảnh 18 — Vân đồng ý (3:38–3:56)
+mark('c18');
 {
-  const S = newSet('park14'), oy = S.oy, t0 = T, G0 = t0 + 2.4, G1 = t0 + 6.6;
-  park(S, G0, G1); leaves(S, t0 + 3, t0 + 14);
+  const S = newSet('park14'), oy = S.oy, t0 = T, G0 = t0 + 2.4, G1 = t0 + 7.6;
+  park(S, G0, G1, false, BEN.v - 36); leaves(S, t0 + 3, t0 + 14);
   const [h, v] = benchPair(S, '14');
   cut(S); musicBed('m_main', 0.1);
   fadeK('#ffffff', 1, 0, t0, 0.4, 99000);
-  // Harsh noon: cicadas, sweat
-  for (let k = 0; k < 2; k++) popK('ve ve ve ve', 300, 90 - k * 6, 36, '#ffffff', cycle(t0 + 0.4, G0 + 0.6, 0.12, 2, k), { outline: '#3a6a3a', olw: 8 });
-  cue('s_cicada', t0 + 0.2, 0.5, { loop: true, len: 2.8 });
-  for (let k = 0; k < 2; k++) sweat(BEN.h - 52, oy + 372 + k * 16, 1.1, { depth: 3000, when: cycle(t0 + 0.5, G0 + 0.4, 0.3, 2, k) });
-  A(v, 'turn', { facing: 'right' }, t0 + 0.1); expr(h, 'thinking', t0 + 1.2);
-  popK('nắng gắt', 1010, 300, 30, '#fff3b0', [[t0 + 0.6, G0]], { outline: '#c06a1a', olw: 8 });
-  // Silence while the light turns gold
-  musicBed(null, 0, G0); cue('s_wind', G0, 0.3, { loop: true, len: 5 });
-  cam(640, oy + 390, 1.18, 4.2, 'easeInOut', G0);
-  hold(3.4);
-  hold(3.4);
+  // Sunset: cicadas
+  for (let k = 0; k < 2; k++) popK('ve ve ve ve', 690, 110 - k * 6, 36, '#ffffff', cycle(t0 + 0.4, G0 + 0.6, 0.12, 2, k), { outline: '#3a6a3a', olw: 8 });
+  cue('s_cicada', t0 + 0.2, 0.4, { loop: true, len: 14 });
+  expr(h, 'happy', t0); expr(v, 'happy', t0);
+  pill('17:00 · công viên Gia Định', 640, 640, 480, 30, '#8a3a5a', t0 + 0.4, G0 + 0.4);
+  // They chat from the moment they sit down until night has fallen
+  for (const [c, line, at, d, move] of [[h, 'Bla bla bla…', 0.4, 1.1, 'gesture'], [v, 'Ừa, bla bla!', 1.6, 1.1, 'nod'], [h, 'Bla bla, rồi bla bla…', 3.1, 1.3, 'gesture'], [v, 'Thiệt hả?', 5.4, 0.9, 'nod'], [h, 'Thiệt. Bla bla bla!', 6.45, 1.1, 'nod']]) { A(c, move, { duration: 1.0 }, t0 + at); say(c, line, d, { at: t0 + at }); }
+  for (let k = 0; k < 3; k++) popK('trời tối dần' + '.'.repeat(k + 1), 640, 655, 28, '#ffe9c0', cycle(G0 + 1.0, G1, 0.4, 3, k), { outline: '#2a2350', olw: 8 });
+  hold(8.2);
+  // Closer, still chatting
+  cut(S, 635, 420, 1.55);
+  A(v, 'turn', { facing: 'left' }, T); expr(v, 'happy', T); expr(h, 'happy', T);
+  A(h, 'gesture', { duration: 1.0 }, T + 0.1); popK('haha', 400, 170, 36, '#ffffff', [[T + 0.15, T + 0.95]], { outline: '#2a2350', olw: 9 });
+  A(v, 'nod', { duration: 0.9 }, T + 1.0); say(v, 'Ừa, bla bla!', 1.4, { at: T + 1.05 }); cue('v07', T + 1.05);
+  expr(h, 'neutral', T + 2.5); A(v, 'turn', { facing: 'right' }, T + 2.5);
+  hold(2.6);
   // Vân, close
   cut(S, 760, 420, 1.9);
   const C = T;
-  A(v, 'nod', { duration: 1.0 }, C + 0.2); expr(v, 'thinking', C);
-  popK('…', 640, 170, 90, '#ffffff', [[C + 0.3, C + 1.5]], { outline: '#8a5a2a', olw: 10 });
-  A(v, 'turn', { facing: 'left' }, C + 1.5);
-  expr(v, 'happy', C + 1.8);
-  say(v, 'Vụ làm người yêu đó…', 1.8, { at: C + 1.7 });
-  say(v, 'Vân đồng ý.', 2.0, { at: C + 3.6 });
-  for (const x of [-34, 6]) ellipse(BEN.v + x - 8, oy + 424, 12, 6, '#ff8aa0', { opacity: 0.75, depth: 1200, when: [[C + 3.5, C + 20]] });
-  musicBed('m_love', 0.22, C + 3.4); cue('s_ting', C + 3.6, 0.8);
-  hold(5.6);
+  expr(v, 'thinking', C);
+  popK('…', 640, 170, 90, '#ffffff', [[C + 0.1, C + 0.7]], { outline: '#8a5a2a', olw: 10 });
+  A(v, 'turn', { facing: 'left' }, C + 0.7);
+  expr(v, 'happy', C + 0.9);
+  say(v, 'Vụ làm người yêu đó…', 1.8, { at: C + 0.8 });
+  say(v, 'Vân đồng ý.', 2.0, { at: C + 3.1 });
+  for (const x of [-34, 6]) ellipse(BEN.v + x - 8, oy + 424, 12, 6, '#ff8aa0', { opacity: 0.75, depth: 1200, when: [[C + 3.0, C + 20]] });
+  musicBed('m_love', 0.22, C + 2.9); cue('s_ting', C + 3.1, 0.5);
+  hold(5.1);
   // Hoàng freezes
   cut(S, 500, 420, 2.1);
   const F = T;
   expr(h, 'surprised', F);
-  rect(-60, oy - 60, W + 120, H + 120, '#8fa8c8', { opacity: 0.45, depth: 61000, when: [[F + 0.2, F + 1.5]] });
+  rect(-60, oy - 60, W + 120, H + 120, '#8fa8c8', { opacity: 0.45, depth: 2600, when: [[F + 0.2, F + 1.5]] });
   popK('ĐỨNG HÌNH', 960, 250, 72, '#cfeaff', [[F + 0.35, F + 1.5]], { outline: '#24466a', olw: 16 }); cue('s_freeze', F + 0.2, 0.8);
   hold(1.5);
   // The plan falls apart
@@ -1279,18 +1725,19 @@ mark('c14');
   }
 }
 
-// Cảnh 15 — Anh – em (3:56–4:10)
-mark('c15');
+// Cảnh 19 — Anh – em (3:56–4:10)
+mark('c19');
 {
   const S = newSet('park15'), oy = S.oy, t0 = T;
-  park(S, 0, 0, true); leaves(S, t0, t0 + 16);
+  park(S, 0, 0, true, 686); leaves(S, t0, t0 + 16);
   const [h, v] = benchPair(S, '15', 720);
   expr(h, 'surprised', t0); expr(v, 'happy', t0);
   cut(S, 690, 420, 1.7); musicBed('m_love', 0.2);
   // One finger up
   springIn(t0 + 0.2, t0 + 5.2, (k, when) => {
-    const hx = 618, hy = oy + 408; bar(690, oy + 486, 100 * k, 24, -42, '#ffb3c8', { ink: true, depth: 1300, when });
-    rect(hx - 9, hy - 52 * k, 18, 54 * k, '#fde4d4', { r: 9, ink: true, depth: 1301, when }); circle(hx, hy, 24 * k, '#fde4d4', { ink: true, depth: 1302, when });
+    const o = { ink: true, depth: 1301, when };
+    rect(646 - 10, oy + 394 + 40 - 40 * k, 19, 46 * k, '#fde4d4', { r: 9, ...o });
+    fist(646, oy + 446, 1.05 * k, '#fde4d4', { depth: 1302, when });
   });
   say(v, 'Nhưng mà từ giờ phải xưng anh – em.', 2.8, { at: t0 + 0.3 });
   say(v, 'Không gọi tên nữa.', 1.8, { at: t0 + 3.3 });
@@ -1315,8 +1762,8 @@ mark('c15');
   inSet(S); cut(S, 600, 420, 1.75);
   const B = T;
   expr(h, 'scared', B);
-  for (const [x, rx] of [[BEN.h - 12, 17], [BEN.h + 42, 17]]) ellipse(x, oy + 408, rx, 10, '#ff5a5a', { opacity: 0.7, depth: 1200, when: [[B, 9999]] });
-  for (let k = 0; k < 2; k++) { const when = cycle(B + 0.1, B + 5.2, 0.16, 2, k), hx = 436 + k * 12, hy = oy + 322 - k * 6; bar(452, oy + 490, 128, 28, -27 + k * 4, '#5f93c9', { ink: true, depth: 500, when }); bar(394 + k * 4, oy + 378, 66, 28, 38, '#5f93c9', { ink: true, depth: 501, when }); circle(hx, hy, 21, '#f2c9a0', { ink: true, depth: 1250, when }); }
+  for (const [x, rx] of [[BEN.h - 12, 15], [BEN.h + 58, 9]]) ellipse(x, oy + 408, rx, 10, '#ff5a5a', { opacity: 0.7, depth: 1200, when: [[B, 9999]] });
+  for (let k = 0; k < 2; k++) { const when = cycle(B + 0.1, B + 5.2, 0.16, 2, k), hx = 458 + k * 10, hy = oy + 338 - k * 5; fist(hx, hy, 0.95, '#f2c9a0', { depth: 1250, when }); }
   for (let k = 0; k < 2; k++) popK('gãi gãi', 250, 200 - k * 8, 34, '#ffffff', cycle(B + 0.2, B + 2.0, 0.2, 2, k), { outline: '#8a4a2a', olw: 8 });
   for (let k = 0; k < 3; k++) circle(BEN.h - 40 + k * 34, oy + 316 - k * 6, 12, '#ffffff', { opacity: 0.8, depth: 1200, when: cycle(B, B + 4, 0.3, 3, k) });
   say(h, 'Ừ… e-em.', 2.2, { at: B + 0.4 });
@@ -1327,8 +1774,8 @@ mark('c15');
   hold(5.2);
 }
 
-// Cảnh 16 — Đèn hoá trái tim (4:10–4:23)
-mark('c16');
+// Cảnh 20 — Đèn hoá trái tim (4:10–4:23)
+mark('c20');
 {
   const S = newSet('park16'), oy = S.oy, t0 = T, HEART = t0 + 1.6;
   park(S, 0, 0, true); leaves(S, t0, t0 + 16, 10);

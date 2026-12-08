@@ -3,7 +3,7 @@
 import {
   loadAudio, mark, newSet, mirrorRoom, castIn, MIRROR, musicBed, cut, CAM, fadeK, poly, cycle, text, sfx, shake, sparkle, INK, A,
   screenK, W, H, springIn, popK, circle, narrateK, hold, inSet, T, rect, codeLines, bar, ellipse, heart, cue, expr, cam, card,
-  actions, r2, cloud, tree, scooter, mix, say, rnd, thoughtFrame, cafeChair, cafeTable, cafeRoom, woodSofa, tint, sofa, vanRoom,
+  actions, r2, cloud, tree, scooter, mix, say, rnd, thoughtFrame, cafeChair, cafeTable, cafeRoom, tint, sofa, vanRoom,
   VBED, writeFilm,
 } from '../kit/index.mjs';
 import { line, cross, stroke, check, helmet, sweat, anger, puff } from '../kit/assets/effects.mjs';
@@ -11,6 +11,8 @@ import {
   kite, KINDS, KITE, kitePark, park, families, sitSet, SEATS, miniKite,
 } from '../kit/assets/kite-park.mjs';
 import { flowerPot, bulb, mosquitoes, bigMosquito } from '../kit/assets/night-gate.mjs';
+import * as nhaHoang from '../kit/places/nha-hoang.mjs';
+import * as nhaVan from '../kit/places/nha-van.mjs';
 
 const EPISODE = 'tap-3';
 // Clips are recorded after the picture is approved; until then every line keeps its default length.
@@ -661,28 +663,7 @@ mark('c8');
 mark('c9');
 {
   const S = newSet('gate9'), oy = S.oy, t0 = T, LAST = t0 + 45, G = { x0: 800, x1: 1010 };
-  // Everything the sunset was not: grey lane, stained wall, tangled wires, a bin
-  for (let i = 0; i < 12; i++) rect(-40, oy - 40 + i * 54, W + 80, 55, mix('#14172e', '#34375a', i / 11));
-  for (const [x, w, hh] of [[-40, 210, 300], [190, 190, 240]]) { rect(x, oy + 570 - hh, w, hh, '#262a48', { ink: true, stroke: '#14172e', lw: 2 }); for (let r = 0; r < 3; r++) rect(x + 40 + (r % 2) * 70, oy + 600 - hh + r * 70, 34, 34, r === 1 ? '#8a7a4a' : '#1b1f38'); }
-  for (const s of [0, 14, 30]) for (let i = 0; i < 12; i++) line(i * 56, oy + 96 + s + Math.sin((i / 12) * Math.PI) * 34, (i + 1) * 56, oy + 96 + s + Math.sin(((i + 1) / 12) * Math.PI) * 34, 2.5, '#0c0e1c');
-  rect(420, oy + 60, 14, 510, '#3a3a48', { ink: true }); rect(396, oy + 90, 62, 12, '#3a3a48', { ink: true });
-  // House behind, then the wall
-  rect(650, oy + 70, 680, 400, '#5a5570', { ink: true }); poly([[610, oy + 80], [980, oy - 60], [1360, oy + 80]], '#4a3a48', { ink: true });
-  rect(1090, oy + 150, 110, 100, '#2a2d48', { ink: true }); rect(690, oy + 150, 90, 100, '#2a2d48', { ink: true });
-  rect(560, oy + 300, 250, 290, '#6b6878', { ink: true }); rect(1010, oy + 300, 320, 290, '#6b6878', { ink: true });
-  for (const [x, y, a, b] of [[600, 380, 40, 60], [740, 520, 34, 40], [1080, 360, 60, 50], [1210, 520, 50, 36]]) ellipse(x, oy + y, a, b, '#5c5a6a', {});
-  for (const [x, y] of [[640, 470], [1140, 470], [1250, 400]]) { rect(x, oy + y, 36, 14, '#7c7988', { r: 2 }); rect(x + 20, oy + y + 18, 36, 14, '#7c7988', { r: 2 }); }
-  // Inside the gate
-  rect(G.x0, oy + 300, G.x1 - G.x0, 290, '#6a6884'); rect(G.x0 + 60, oy + 350, 90, 220, '#3a2a2a', { ink: true });
-  rect(-40, oy + 586, W + 80, 180, '#4a4a58'); rect(-40, oy + 580, W + 80, 10, '#32323e');
-  for (const [x, w] of [[180, 120], [560, 180], [1020, 150]]) ellipse(x, oy + 665, w / 2, 9, '#3f3f4c');
-  // Gate posts and leaves. open / ajar / closed
-  for (const x of [G.x0 - 26, G.x1 - 4]) { rect(x, oy + 260, 30, 330, '#7c7888', { ink: true }); rect(x - 5, oy + 250, 40, 16, '#8c8898', { r: 3, ink: true }); }
-  const leaf = (x, w, when) => { rect(x, oy + 320, w, 12, '#16181d', { ink: true, depth: 596, when }); rect(x, oy + 560, w, 12, '#16181d', { ink: true, depth: 596, when }); rect(x, oy + 440, w, 8, '#16181d', { ink: true, depth: 596, when }); const n = Math.max(2, Math.round(w / 18)); for (let i = 0; i <= n; i++) rect(x + (i * (w - 8)) / n, oy + 310, 8, 270, '#24272e', { r: 4, ink: true, stroke: INK, lw: 1.6, depth: 596.5, when }); };
-  const half = (G.x1 - G.x0 - 26) / 2 + 11, gate = (w, when) => { leaf(G.x0 + 4, w, when); leaf(G.x1 - 4 - w, w, when); };
-  for (const x of [744, 1062]) flowerPot(x, oy + 606);
-  // Bin
-  poly([[470, oy + 530], [540, oy + 530], [532, oy + 610], [478, oy + 610]], '#4a6a5a', { ink: true }); rect(464, oy + 518, 82, 14, '#3f5a4c', { r: 4, ink: true });
+  const { gate, half } = nhaVan.front(S, G);
   bulb(905, oy + 236, 400, t0, LAST); rect(902, oy + 190, 70, 6, '#1d2238');
   mosquitoes(905, oy + 262, 5, 70, t0, LAST); mosquitoes(420, oy + 420, 2, 60, t0, LAST);
   rect(-40, oy - 40, W + 80, H + 80, '#10142c', { depth: 5500, opacity: 0.07 });
@@ -866,18 +847,8 @@ const HIDE = (c, at = T) => A(c, 'disappear', { duration: 0.02 }, at);
 mark('c11');
 {
   const G4 = newSet('gateLoop'), gy = G4.oy, g0 = T, GEND = T + 60;
-  for (let i = 0; i < 12; i++) rect(-40, gy - 40 + i * 54, W + 80, 55, mix('#14172e', '#34375a', i / 11));
-  for (const [x, w, hh] of [[-40, 250, 300], [230, 220, 240]]) { rect(x, gy + 570 - hh, w, hh, '#262a48', { ink: true, stroke: '#14172e', lw: 2 }); rect(x + 60, gy + 600 - hh, 34, 34, '#8a7a4a'); }
-  rect(650, gy + 70, 680, 400, '#5a5570', { ink: true });
-  rect(560, gy + 300, 250, 290, '#6b6878', { ink: true }); rect(1010, gy + 300, 320, 290, '#6b6878', { ink: true });
-  for (const [x, y, a, b] of [[610, 390, 36, 54], [1100, 370, 56, 46]]) ellipse(x, gy + y, a, b, '#5c5a6a', {});
-  rect(800, gy + 300, 210, 290, '#6a6884'); rect(860, gy + 350, 90, 220, '#3a2a2a', { ink: true });
-  rect(-40, gy + 586, W + 80, 180, '#4a4a58'); rect(-40, gy + 580, W + 80, 10, '#32323e');
-  for (const x of [774, 1006]) { rect(x, gy + 260, 30, 330, '#7c7888', { ink: true }); rect(x - 5, gy + 250, 40, 16, '#8c8898', { r: 3, ink: true }); }
-  for (const x of [744, 1062]) flowerPot(x, gy + 606);
+  const { gate } = nhaVan.front(G4, nhaVan.GATE, { bin: false });
   rect(902, gy + 190, 70, 6, '#1d2238'); bulb(905, gy + 236, 400, g0, GEND); mosquitoes(905, gy + 262, 4, 70, g0, GEND);
-  const leaf = (x, w, when) => { for (const y of [320, 440, 560]) rect(x, gy + y, w, 12, '#16181d', { ink: true, depth: 596, when }); const n = Math.max(2, Math.round(w / 18)); for (let i = 0; i <= n; i++) rect(x + (i * (w - 8)) / n, gy + 310, 8, 270, '#24272e', { r: 4, ink: true, stroke: INK, lw: 1.6, depth: 596.5, when }); };
-  const gate = (w, when) => { leaf(804, w, when); leaf(1006 - w, w, when); };
   // One visit: he asks (heart + ?), she answers, the gate shuts, the counter jumps
   const visit = (i, n, d) => {
     const a = T, k = d / 3.6, shut = a + 2.5 * k;
@@ -949,18 +920,7 @@ mark('c11');
 mark('c12');
 {
   const S = newSet('balcony'), oy = S.oy, t0 = T;
-  for (let i = 0; i < 16; i++) rect(-40, oy - 40 + i * 42, W + 80, 43, mix('#131735', '#4a4a80', i / 15));
-  for (let i = 0; i < 46; i++) circle(rnd(i) * 1280, oy + 10 + rnd(i + 60) * 330, 1.4 + (i % 3) * 0.7, '#fff4c2', i % 3 ? {} : { when: cycle(t0, t0 + 60, 0.8, 2, i % 2) });
-  // City
-  for (let i = 0; i < 15; i++) { const hh = 110 + rnd(i + 5) * 170, x = -20 + i * 88; rect(x, oy + 540 - hh, 84, hh + 60, i % 2 ? '#262b55' : '#20244a', { ink: true, stroke: '#171a38', lw: 2 }); for (let r = 0; r < Math.floor(hh / 34); r++) for (const c of [14, 46]) if (rnd(i * 9 + r * 3 + c) > 0.45) rect(x + c, oy + 556 - hh + r * 34, 20, 16, rnd(i + r + c) > 0.5 ? '#ffe2a0' : '#8a86b0'); }
-  // Narrow balcony (about 1 x 5 m) seen from the room: the rail is right behind the chair
-  rect(330, oy + 596, 620, 76, '#8a7f8c', {}); rect(330, oy + 590, 620, 10, '#6b6272');
-  for (let i = 1; i < 7; i++) rect(330 + i * 88, oy + 600, 2, 70, '#7a6f7e');
-  rect(330, oy + 400, 620, 14, '#3a3a4c', { ink: true }); for (let i = 0; i < 14; i++) rect(340 + i * 46, oy + 414, 7, 180, '#3a3a4c', { ink: true, stroke: INK, lw: 1.4 });
-  // Side walls, ceiling and the room floor frame it; he comes out from behind the left one
-  for (const [x, w, ix] of [[-40, 370, 330], [950, 370, 920]]) { rect(ix, oy - 40, 30, 712, '#8f8290', { ink: true, depth: 5000 }); rect(x, oy - 40, w, 800, '#b8a8b0', { ink: true, depth: 5001 }); }
-  rect(-40, oy + 668, W + 80, 92, '#a5795a', { depth: 5002 }); rect(330, oy + 664, 620, 12, '#6b5a6a', { ink: true, depth: 5003 });
-  rect(330, oy - 40, 620, 60, '#a89aa4', { ink: true, depth: 5002 });
+  nhaHoang.balcony(S, t0);
   const plasticChair = (x, y, s, o) => {
     const c = '#e0504a', d = '#b83a36';
     poly([[x - 46 * s, y - 120 * s], [x - 30 * s, y - 124 * s], [x - 22 * s, y - 52 * s], [x - 40 * s, y - 52 * s]], c, { ink: true, ...o });
@@ -1053,16 +1013,7 @@ mark('c12');
 mark('c13');
 {
   const S = newSet('living'), oy = S.oy, t0 = T, SHUT = t0 + 6.6;
-  rect(0, oy, W, H, '#f4ecdc'); rect(0, oy + 560, W, 160, '#dcc3a0'); rect(0, oy + 548, W, 12, '#cbb08a');
-  for (let i = 0; i < 9; i++) rect(i * 150 - 30, oy + 560, 2, 160, '#cfb48e');
-  rect(150, oy + 120, 180, 130, '#ffffff', { r: 4, ink: true }); heart(240, oy + 186, 28, '#f2a0b8');
-  rect(480, oy + 100, 230, 170, '#cfe9f7', { r: 6, ink: true }); cloud(560, oy + 170, 0.7, '#ffffff'); rect(592, oy + 100, 8, 170, '#ffffff');
-  woodSofa(60, 500, oy + 436, oy + 560, '#e0a05a', 566);
-  // Front door: open on the bright lane, then shut
-  rect(930, oy + 150, 220, 410, '#8a5a36', { ink: true }); rect(948, oy + 168, 184, 392, '#dff2ff'); rect(948, oy + 470, 184, 90, '#c9bfae'); tree(1060, oy + 480, 0.9, '#79bf6a');
-  const open = [[0, SHUT]], shut = [[SHUT, 9999]];
-  poly([[1132, oy + 168], [1220, oy + 130], [1220, oy + 600], [1132, oy + 560]], '#b9814e', { ink: true, when: open });
-  rect(948, oy + 168, 184, 392, '#b9814e', { ink: true, depth: 561, when: shut }); rect(968, oy + 192, 144, 150, '#a8713f', { r: 4, ink: true, depth: 561, when: shut }); rect(968, oy + 370, 144, 160, '#a8713f', { r: 4, ink: true, depth: 561, when: shut }); circle(964, oy + 372, 7, '#f2c94c', { ink: true, depth: 561.5, when: shut });
+  nhaHoang.living(S, { shutAt: SHUT });
   const h = castIn(S, 'hHome', { idSuffix: 'lv', x: 520, y: 630, scale: 1.8, facing: 'right', expression: 'neutral' });
   const me = castIn(S, 'meH', { idSuffix: 'lv', x: 780, y: 622, scale: 1.65, facing: 'left', expression: 'happy' });
   const bo = castIn(S, 'boH', { idSuffix: 'lv', x: 910, y: 616, scale: 1.75, facing: 'left', expression: 'neutral' });
@@ -1107,9 +1058,7 @@ mark('c14');
 {
   // His side: the sofa and the big phone
   const S = newSet('chat3'), oy = S.oy, t0 = T;
-  rect(-40, oy - 40, W + 80, H + 80, '#f4ecdc'); rect(-40, oy + 610, W + 80, 150, '#dcc3a0'); rect(-40, oy + 598, W + 80, 12, '#cbb08a');
-  rect(90, oy + 80, 200, 150, '#cfe9f7', { r: 6, ink: true }); cloud(160, oy + 140, 0.6, '#ffffff'); rect(186, oy + 80, 8, 150, '#ffffff');
-  sofa(60, 620, oy + 480, oy + 620, '#e0a05a', 500);
+  nhaHoang.sofaCorner(S);
   const h = castIn(S, 'hHome', { idSuffix: 'ch', x: 340, y: 536, scale: 2.0, facing: 'right', expression: 'fierce' });
   // Phone
   const px = 720, py = 24, pw = 470, ph = 672, PH = { depth: 20000 };
@@ -1220,9 +1169,7 @@ mark('c14');
   hold(0.5);
   // Freeze: the same room without the phone, rays behind, a photo edge
   const F = newSet('freeze'), fy = F.oy, K0 = T, KE = K0 + 60;
-  rect(-40, fy - 40, W + 80, H + 80, '#f4ecdc'); rect(-40, fy + 610, W + 80, 150, '#dcc3a0'); rect(-40, fy + 598, W + 80, 12, '#cbb08a');
-  for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2; poly([[370, fy + 300], [370 + Math.sin(a) * 1100, fy + 300 - Math.cos(a) * 1100], [370 + Math.sin(a + 0.22) * 1100, fy + 300 - Math.cos(a + 0.22) * 1100]], '#ffe14d', { opacity: 0.35, when: [[K0, KE]] }); }
-  sofa(60, 620, fy + 480, fy + 620, '#e0a05a', 370);
+  nhaHoang.sofaCorner(F, { depth: 370, behind: () => { for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2; poly([[370, fy + 300], [370 + Math.sin(a) * 1100, fy + 300 - Math.cos(a) * 1100], [370 + Math.sin(a + 0.22) * 1100, fy + 300 - Math.cos(a + 0.22) * 1100]], '#ffe14d', { opacity: 0.35, when: [[K0, KE]] }); } } });
   const hf = castIn(F, 'hHome', { idSuffix: 'fz', x: 370, y: 460, scale: 2.0, facing: 'right', expression: 'happy', shadow: false });
   A(hf, 'hooray', { duration: 20 }, K0 - 0.1);
   cut(F, 520, 380, 1.15);

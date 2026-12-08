@@ -57,6 +57,8 @@ export const characterSchema = z.object({
   hat: z.enum(HATS).default('none'),
   headphones: z.boolean().default(false),
   holding: z.enum(PROPS).default('none'),
+  /** Peg style: leave one hand undrawn, e.g. when a joined pair of hands is drawn as shapes. */
+  hideHand: z.enum(['none', 'front', 'back']).default('none'),
   expression: z.enum(EXPRESSIONS).default('neutral'),
   visible: z.boolean().default(true),
   /** false drops the ground shadow, e.g. for a character carried by another. */

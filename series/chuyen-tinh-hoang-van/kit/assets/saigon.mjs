@@ -150,12 +150,13 @@ export const wind = (S, t0, t1, n = 8, dir = 1) => { for (let i = 0; i < n; i++)
 export const flyHair = (S, x, y, t0, t1, dir = 1, k = 1) => { for (let p = 0; p < 4; p++) { const w = [0, 7, 2, -6][p]; for (const [a, b] of [[0, 0], [10, 16], [4, 32]]) poly([[x, y - 10 + a], [x - 34 * k * dir, y - 16 + a + w * 0.6], [x - (74 + b * 0.3) * k * dir, y - 4 + b + w], [x - 36 * k * dir, y + 6 + b * 0.8 + w * 0.5], [x, y + 18 + b * 0.5]], '#2b1e19', { ink: true, stroke: INK, lw: 1.5, depth: 562, when: cycle(t0, t1, 0.09, 4, p) }); } };
 
 // A scooter ride with both riders; the street is drawn by `street`.
-export const scooterRide = (S, id, base, x = 490) => {
+// helmets: [Vân's, Hoàng's] colours.
+export const scooterRide = (S, id, base, x = 490, helmets = ['#ff9fbf', '#4a7bd0']) => {
   const oy = S.oy;
   const h = castIn(S, base[0], { idSuffix: id, x, y: 600, scale: 1.5, facing: 'right', expression: 'happy' });
   const v = castIn(S, base[1], { idSuffix: id, x: x - 82, y: 597, scale: 1.2, facing: 'right', expression: 'neutral', depthShift: 8 });
   for (const c of [h, v]) A(c, 'sit', { duration: 24 }, T);
   scooter(x - 10, oy + 600, 1.35, { depth: 606, color: '#d9413a' });
-  helmet(x - 78, oy + 480, 1.15, '#ff9fbf', { depth: 605.5 }); helmet(x + 6, oy + 452, 1.42, '#4a7bd0', { depth: 602 });
+  helmet(x - 78, oy + 480, 1.15, helmets[0], { depth: 605.5 }); helmet(x + 6, oy + 452, 1.42, helmets[1], { depth: 602 });
   return [h, v];
 };

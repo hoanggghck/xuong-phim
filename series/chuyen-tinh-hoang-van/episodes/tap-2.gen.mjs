@@ -9,6 +9,7 @@ import {
 import { drop, GREY, SEPIA } from '../kit/assets/effects.mjs';
 import { glass, pastaPlate } from '../kit/assets/food-and-kitchen.mjs';
 import { hills, hamlet, bandaid, zilla } from '../kit/assets/trips.mjs';
+import * as nhaVan from '../kit/places/nha-van.mjs';
 
 const EPISODE = 'tap-2';
 loadAudio(EPISODE, {
@@ -172,7 +173,7 @@ mark('c2');
   }
   // The answer
   bubble('V', ['Thôi, Vân tự đi.'], 474, ty1);
-  sfx('s_scratch', 6.5, 0.4);
+  sfx('s_fail', 6.5, 0.4);
   expr(h, 'sad', ty1 + 0.15);
   A(h, 'move', { to: { y: oy + 580 }, duration: 0.35, easing: 'easeOut' }, ty1 + 0.15);
   pop('xìu…', 190, 340, 38, '#6b7fa8', [[ty1 + 0.4, ty1 + 1.3]], { olw: 6 });
@@ -228,7 +229,7 @@ mark('c2');
     });
     for (const [hx, hy, s] of [[180, 180, 30], [1100, 200, 34], [150, 540, 24], [1130, 520, 26]]) heart(x + hx, y + hy, s, '#f2a0b8', { when: [[t0 + 1.2, 9999]] });
   });
-  sfx('s_pop', 0, 0.6); sfx('s_scratch', 0.5, 0.35); sfx('s_ting', 1.05, 0.6);
+  sfx('s_pop', 0, 0.6); sfx('s_pop', 0.5, 0.35); sfx('s_ting', 1.05, 0.6);
   showCard(c, 2.6);
 }
 
@@ -531,7 +532,7 @@ hold(1.8);
   story(S.oy, t0, dur, '#4a5068', 0.3);
   popK('PHỊCH', 800, 330, 56, '#6b5a8a', [[t0 + 1.2, t0 + 2.0]], { olw: 9 });
   for (let i = 0; i < 3; i++) popK('Z', 820 + i * 36, 330 - i * 34, 32 + i * 10, '#7a5a8a', cycle(t0 + 2.0 + i * 0.15, t0 + dur, 0.4, 2, 0), { olw: 5 });
-  sfx('s_rumble', 1.2, 0.4);
+  sfx('s_drum', 1.2, 0.4);
   hold(dur);
 }
 {
@@ -770,7 +771,7 @@ mark('c6');
   hold(1.6);
   say(v, 'Ủa, tới rồi hả?', 2.2);
   popK('?!', 330, 360, 84, '#e0504a', [[T + 0.6, T + 2.4]], { olw: 10 });
-  sfx('s_scratch', 0.6, 0.4);
+  sfx('s_fail', 0.6, 0.4);
   hold(3.4);
 }
 {
@@ -891,7 +892,7 @@ kids.forEach((k, i) => { BASE[`kid${i}`] = k; });
   popK('Ủa?', 650, 330, 50, '#8a5a2a', [[f0 + 2.9, f0 + 3.9]]);
   // Extend the tint over the second half
   inSet(S); story(oy, t0 + dur - 0.01, 2, SEPIA, 0.2);
-  sfx('s_rumble', 0.85, 0.5);
+  sfx('s_drum', 0.85, 0.5);
   hold(4.0);
 }
 {
@@ -1050,13 +1051,11 @@ mark('c9');
 {
   const S = newSet('gate'), oy = S.oy, t0 = T;
   musicBed('m_main', 0.18);
-  rect(0, oy, W, H, '#cfeaff'); cloud(200, oy + 110, 1.1, '#ffffff'); cloud(560, oy + 80, 0.8, '#ffffff');
-  rect(760, oy + 150, 480, 420, '#fde9ef', { ink: true }); poly([[720, oy + 156], [1000, oy + 40], [1280, oy + 156]], '#e0705a', { ink: true });
-  rect(960, oy + 340, 120, 230, '#c98b5a', { ink: true }); circle(1062, oy + 456, 7, '#f2c94c', { ink: true });
-  for (const x of [800, 1120]) { rect(x, oy + 220, 90, 90, '#bfe3ff', { r: 4, ink: true }); rect(x + 42, oy + 220, 6, 90, '#ffffff'); }
-  text(1020, oy + 316, 'NHÀ VÂN', 22, '#c0607a');
-  rect(0, oy + 566, W, 160, '#b9bec8'); rect(0, oy + 556, W, 14, '#d5d9e0');
-  tree(90, oy + 570, 1.4); bush(660, oy + 566, 0.8); pottedPlant(1180, oy + 600, 1.0);
+  const { gate } = nhaVan.front(S, { x0: 915, x1: 1125 }, { time: 'day', bin: false });
+  gate(26, [[0, 9999]]);
+  cloud(200, oy + 110, 1.1, '#ffffff');
+  rect(740, oy + 330, 120, 34, '#c0607a', { r: 4, ink: true }); text(800, oy + 348, 'NHÀ VÂN', 18, '#ffffff');
+  tree(90, oy + 590, 1.4); bush(660, oy + 586, 0.8);
   const h = castIn(S, 'h9', { x: 440, y: 600, scale: 1.5, facing: 'right', expression: 'happy' });
   const v = castIn(S, 'v9', { x: 1020, y: 580, scale: 1.2, facing: 'left', expression: 'happy' });
   const vr = castIn(S, 'v9', { idSuffix: 'ride', x: 352, y: 597, scale: 1.2, facing: 'right', expression: 'happy', visible: false });
@@ -1300,7 +1299,7 @@ mark('c12');
   const j = jitter(t0 + 1.4, e1, 0.06);
   [-8, 8].forEach((d, k) => popK('GRÀOOO!', 330 + d, 160 - d, 92, '#ffffff', j[k], { outline: '#d9302a', olw: 16 }));
   for (let n = 0; n < 24; n++) { const a = t0 + 1.4 + n * 0.08; actions.push({ do: 'camera', to: { x: 640 + (n % 2 ? 7 : -7), y: oy + 360 + (n % 3 ? 5 : -5), zoom: 1.02 }, duration: 0.001, easing: 'linear', at: r2(a) }); }
-  sfx('s_rumble', 1.4, 0.8); sfx('s_roar', 1.4, 0.8);
+  sfx('s_drum', 1.4, 0.8); sfx('s_roar', 1.4, 0.8);
   hold(d1);
   // 12b: the two of them in their seats
   const S2 = newSet('seats'), o2 = S2.oy, t1 = T, d2 = 6.0, e2 = t1 + d2;
@@ -1321,7 +1320,7 @@ mark('c12');
   cut(S2);
   for (let n = 0; n < 40; n++) { const a = t1 + 0.8 + n * 0.12; if (a < e2) actions.push({ do: 'camera', to: { x: 640 + (n % 2 ? 5 : -5), y: o2 + 360 + (n % 3 ? 4 : -4), zoom: 1.02 }, duration: 0.001, easing: 'linear', at: r2(a) }); }
   const words = [['ẦM!', 250, 150, 0.6], ['ẦM!', 1010, 130, 1.6], ['GRÀOOO!', 640, 110, 2.6], ['ẦM!', 1060, 270, 3.8], ['ẦM!', 200, 290, 4.6]];
-  words.forEach(([w, x, y, a]) => { const jj = jitter(t1 + a, Math.min(e2, t1 + a + 1.4), 0.06); [-7, 7].forEach((d, k) => popK(w, x + d, y - d, w.length > 4 ? 110 : 88, '#ffe14d', jj[k], { outline: '#d9302a', olw: 14 })); cue('s_rumble', t1 + a, 0.6); });
+  words.forEach(([w, x, y, a]) => { const jj = jitter(t1 + a, Math.min(e2, t1 + a + 1.4), 0.06); [-7, 7].forEach((d, k) => popK(w, x + d, y - d, w.length > 4 ? 110 : 88, '#ffe14d', jj[k], { outline: '#d9302a', olw: 14 })); cue('s_drum', t1 + a, 0.6); });
   hold(d2);
   // 12c: the monster in both pairs of glasses
   const S3 = newSet('lenses'), o3 = S3.oy, t2 = T, d3 = 3.6, e3 = t2 + d3;

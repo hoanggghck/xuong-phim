@@ -112,6 +112,8 @@ export const card = (draw) => {
   return { x: x0 + 640, y: cardRowY + 360 };
 };
 let cardRowY = null, cardIndex = 0;
+// Place the card row now, below the sets made so far, instead of on first use.
+export const cardRow = () => { if (cardRowY === null) cardRowY = newRow(); setCur(cardRowY); };
 // Write the scene and its cue sheet. The world is laid out in 1280x720 units; outScale 1.5 renders 1920x1080.
 export const writeFilm = (episode, { title, outScale = 1 }) => {
   const out = join(SERIES, 'episodes', `${episode}.yaml`);

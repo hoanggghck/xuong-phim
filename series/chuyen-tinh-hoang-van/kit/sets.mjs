@@ -1,9 +1,8 @@
 // Locations and furniture shared by the episodes.
 import { W, H, rect, poly, circle, ellipse, text } from './stage.mjs';
 import {
-  INK, tint, tree, pottedPlant, bar, heart, sparkle, cycle, codeLines,
+  INK, tint, tree, pottedPlant, bar, heart, cycle,
 } from './props.mjs';
-import { SHIRTS } from './cast.mjs';
 
 // ======================= SET BUILDERS =======================
 // Café: wall, plants, a big window; tables are depth props.
@@ -86,67 +85,6 @@ export const cafeChair = (x, fy, s, dir, depth, o = {}) => {
   rect(x - 44 * s, seatY - 2 * s, 88 * s, 14 * s, '#c98f4e', { r: 6 * s, ink: true, ...d });
   rect(x - 44 * s, seatY - 8 * s, 88 * s, 10 * s, '#efc27a', { r: 5 * s, ink: true, ...d });
   for (let i = 0; i < 7; i++) rect(x - 38 * s + i * 12 * s, seatY - 6 * s, 6 * s, 3 * s, '#d9a85a', d);
-};
-
-// Hoàng's room: desk, laptop, wall clock, window (day/night flicker), stacked cups.
-export const HROOM = { x: 470, y: 560 };
-export const hoangRoom = (set, o = {}) => {
-  const oy = set.oy;
-  rect(0, oy, W, H, '#e7edf6');
-  rect(0, oy + 560, W, 160, '#b8c4d6');
-  rect(0, oy + 548, W, 12, '#a3b1c6');
-  // Window: day / night flip-book
-  const wx = 840, wy = oy + 90;
-  rect(wx - 8, wy - 8, 316, 236, '#ffffff', { r: 8, ink: true });
-  if (o.flicker) {
-    const [a, b] = o.flicker;
-    const day = cycle(a, b, 0.45, 2, 0), night = cycle(a, b, 0.45, 2, 1);
-    rect(wx, wy, 300, 220, '#9ed6f5', { when: [[0, a], ...day, [b, 9999]] });
-    circle(wx + 220, wy + 60, 32, '#ffd35a', { ink: true, when: [[0, a], ...day, [b, 9999]] });
-    rect(wx, wy, 300, 220, '#25305a', { when: night });
-    circle(wx + 80, wy + 60, 24, '#fff4c2', { when: night });
-    for (let i = 0; i < 6; i++) sparkle(wx + 140 + i * 26, wy + 40 + (i % 3) * 30, 5, '#fff4c2', { when: night });
-  } else rect(wx, wy, 300, 220, '#9ed6f5');
-  rect(wx + 146, wy, 8, 220, '#ffffff');
-  // Wall clock: hands spin while the flicker runs
-  const cx = 470, cy = oy + 140;
-  circle(cx, cy, 58, '#ffffff', { ink: true });
-  for (let i = 0; i < 12; i++) bar(cx + Math.sin((i * Math.PI) / 6) * 48, cy - Math.cos((i * Math.PI) / 6) * 48, 6, 3, i * 30, '#3a3a3a');
-  if (o.flicker) {
-    const [a, b] = o.flicker;
-    for (let k = 0; k < 8; k++) {
-      const w = cycle(a, b, 0.06, 8, k);
-      bar(cx, cy, 42, 4, k * 45, '#e0645a', { when: w });
-      bar(cx, cy, 26, 6, k * 6, '#3a3a3a', { when: w });
-    }
-    bar(cx, cy, 42, 4, 0, '#e0645a', { when: [[0, a], [b, 9999]] });
-    bar(cx, cy, 26, 6, 300, '#3a3a3a', { when: [[0, a], [b, 9999]] });
-  } else { bar(cx, cy, 42, 4, 0, '#3a3a3a'); bar(cx, cy, 26, 6, 300, '#3a3a3a'); }
-  circle(cx, cy, 5, '#e0645a');
-  // Poster
-  rect(120, oy + 110, 160, 200, '#ffffff', { r: 4, ink: true });
-  text(200, oy + 180, 'DEADLINE', 22, '#d9413a');
-  text(200, oy + 215, 'IS COMING', 18, '#4a5668');
-  // Desk in front of Hoàng (seated, feet at HROOM.y)
-  const d = HROOM.y + 10;
-  rect(560, oy + 452, 520, 20, '#c9a77c', { ink: true, depth: d });
-  rect(580, oy + 472, 16, 90, '#8e6b45', { depth: d });
-  rect(1044, oy + 472, 16, 90, '#8e6b45', { depth: d });
-  // Laptop open on the desk, screen facing the viewer a little
-  poly([[600, oy + 452], [760, oy + 452], [752, oy + 444], [608, oy + 444]], '#9aa3b0', { ink: true, depth: d + 1 });
-  rect(612, oy + 340, 140, 104, '#2a2f3a', { r: 6, ink: true, depth: d + 1 });
-  codeLines(619, oy + 347, 126, 90, { depth: d + 2 });
-  // Cups that pile up over time
-  const cupsAt = o.cups ?? [];
-  const spots = [[830, 0], [868, 0], [906, 0], [849, 1], [887, 1], [868, 2]];
-  spots.forEach(([x, row], i) => {
-    const t = cupsAt[i] ?? 0;
-    const y = oy + 452 - 36 * (row + 1);
-    rect(x - 15, y, 30, 36, '#ffffff', { r: 4, ink: true, depth: d + 3, when: [[t, 9999]] });
-    rect(x - 15, y + 6, 30, 8, '#8a5a3a', { depth: d + 3, when: [[t, 9999]] });
-  });
-  // Chair back behind Hoàng
-  rect(HROOM.x - 70, oy + 400, 20, 160, '#56637a', { r: 6, ink: true });
 };
 
 // Schoolyard (Vân, years ago): sepia-tinted.
@@ -283,45 +221,6 @@ export const woodSofa = (x0, x1, seat, floor, cushion, d) => {
     rect(ax + 8, seat - 56, 14, 60, light, { r: 4, depth: d + 2 });
     rect(ax - 10, seat - 82, 50, 18, wood, { r: 9, ink: true, depth: d + 2 });
   }
-};
-
-// Vân's bedroom (bed on the right, door on the left).
-export const VBED = { x: 840, y: 520 };
-export const vanRoom = (set, o = {}) => {
-  const oy = set.oy;
-  rect(0, oy, W, H, '#fde9ef');
-  rect(0, oy + 560, W, 160, '#e9c7a5');
-  rect(0, oy + 548, W, 12, '#d8b28e');
-  // Door
-  rect(80, oy + 250, 170, 300, '#c98b5a', { ink: true });
-  circle(225, oy + 400, 8, '#f2c94c', { ink: true });
-  // Window with curtains
-  rect(420, oy + 90, 260, 190, o.dark ? '#3a4470' : '#bfe3ff', { r: 6, ink: true });
-  poly([[410, oy + 80], [480, oy + 80], [450, oy + 290], [410, oy + 290]], '#f7b9c9', { ink: true });
-  poly([[620, oy + 80], [690, oy + 80], [690, oy + 290], [650, oy + 290]], '#f7b9c9', { ink: true });
-  // Vanity
-  rect(330, oy + 380, 150, 170, '#f6e7c8', { r: 6, ink: true });
-  ellipse(405, oy + 330, 50, 60, '#dff3ff', { ink: true });
-  // Bed: Vân sits in it (feet at VBED.y); the duvet covers her legs.
-  bed(700, 1120, oy + 496, VBED.y + 5, { duvetWhen: o.blanketWhen, lump: o.lump, lumpX: 900, nightstand: true });
-};
-
-// Hoàng's room with a tall mirror.
-export const MIRROR = { x: 820, me: 560 };
-export const mirrorRoom = (set) => {
-  const oy = set.oy;
-  rect(0, oy, W, H, '#eef1f6');
-  rect(0, oy + 600, W, 120, '#c9b8a6');
-  rect(0, oy + 588, W, 12, '#b39e88');
-  // Clothes rack
-  rect(120, oy + 230, 260, 8, '#8a6a4a', { ink: true });
-  rect(124, oy + 230, 8, 370, '#8a6a4a');
-  rect(368, oy + 230, 8, 370, '#8a6a4a');
-  Object.values(SHIRTS).forEach((c, i) => poly([[160 + i * 70, oy + 245], [210 + i * 70, oy + 245], [222 + i * 70, oy + 360], [148 + i * 70, oy + 360]], c, { ink: true }));
-  // Mirror (reflection copies stand inside it, in front of the glass)
-  rect(MIRROR.x - 10, oy + 150, 340, 460, '#b07a44', { r: 14, ink: true });
-  rect(MIRROR.x + 6, oy + 166, 308, 428, '#dcebf5', { r: 8 });
-  poly([[MIRROR.x + 30, oy + 200], [MIRROR.x + 60, oy + 200], [MIRROR.x + 20, oy + 260]], '#ffffff', { opacity: 0.7 });
 };
 
 // A street with a looping scroll (flip-book of offsets) behind the scooter.

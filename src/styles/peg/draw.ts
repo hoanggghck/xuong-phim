@@ -420,6 +420,8 @@ export const drawPegPart = (ctx: Ctx, part: Part, c: DrawContext): void => {
       drawBody(ctx, c);
       return;
     case 'hand':
+      // The back hand is the part drawn behind the body (z 0).
+      if (c.def.hideHand === (part.z === 0 ? 'back' : 'front')) return;
       ctx.beginPath();
       ctx.arc(0, 0, HAND_R, 0, Math.PI * 2);
       ctx.fillStyle = colors.skin;
