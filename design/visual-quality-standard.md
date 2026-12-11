@@ -2,6 +2,8 @@
 
 Tài liệu này quy định chuẩn mỹ thuật, thông số kỹ thuật và thang điểm kiểm tra trực quan (Visual QA) cho mọi phim dựng bằng `toonscript` (bao gồm series `chuyen-tinh-hoang-van` và các phim ngắn trong `examples/`).
 
+> **Bộ 3 chuẩn QA của dự án:** Tài liệu này chấm **khung hình tĩnh** (nền, ánh sáng, bố cục, độ sạch nét). Phần **chuyển động, gắn kết biểu cảm/phụ kiện theo xương nhân vật và đạo cụ tương tác** chấm theo [animation-quality-standard.md](animation-quality-standard.md); phần **âm thanh** chấm theo [audio-quality-standard.md](audio-quality-standard.md).
+
 Mục tiêu cốt lõi: **loại bỏ tình trạng "lệch mật độ chi tiết"** (nền quá cầu kỳ trong khi đạo cụ/nhân vật quá thô, hoặc cảnh này vẽ tay nhưng cảnh kia hình hộp phẳng) để toàn bộ phim trông thống nhất như cùng một studio sản xuất.
 
 ---
@@ -101,7 +103,8 @@ node <script>.gen.mjs
 ```
 
 3. **Duyệt mắt từng khung hình** theo 6 tiêu chí ở Mục 2 và ghi điểm.
-4. **Sửa toàn bộ lỗi phát hiện → chụp lại đúng các khung đã sửa để xác nhận → mới render full MP4.**
+4. **Chạy thêm Animation QA** theo [animation-quality-standard.md](animation-quality-standard.md) (bước từng frame tại các đoạn có chuyển động để kiểm tra gắn kết biểu cảm/phụ kiện theo xương và chất lượng đạo cụ tương tác).
+5. **Sửa toàn bộ lỗi phát hiện → chụp lại đúng các khung đã sửa để xác nhận → mới render full MP4.**
 
 ---
 

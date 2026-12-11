@@ -1,6 +1,6 @@
 # Chuẩn Đánh Giá Âm Thanh Theo Ngữ Cảnh (Audio Quality Standard)
 
-Tài liệu này là bản song song với [visual-quality-standard.md](visual-quality-standard.md). Nó quy định cách chọn, đặt và mix **âm thanh không phải thoại** (nhạc nền, tiếng môi trường, tiếng va chạm/hành động) cho mọi phim dựng bằng `toonscript` (series `chuyen-tinh-hoang-van`, các phim ngắn trong `examples/`, `nam-anh-em`), kèm thang điểm Audio QA.
+Tài liệu này là bản song song với [visual-quality-standard.md](visual-quality-standard.md) và [animation-quality-standard.md](animation-quality-standard.md). Nó quy định cách chọn, đặt và mix **âm thanh không phải thoại** (nhạc nền, tiếng môi trường, tiếng va chạm/hành động) cho mọi phim dựng bằng `toonscript` (series `chuyen-tinh-hoang-van`, các phim ngắn trong `examples/`, `nam-anh-em`), kèm thang điểm Audio QA.
 
 > **Ngoài phạm vi chấm:** giọng nhân vật và người dẫn chuyện (đi theo text). Tuy vậy, **thoại là mốc tham chiếu** của mọi mức âm lượng bên dưới: âm thanh khác được chấm theo việc nó có nhường chỗ cho thoại hay không.
 
